@@ -1,0 +1,118 @@
+services:
+
+  # ── PostgreSQL Database ─────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: stb_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: social_travel_booking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: your_db_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - stb_network
+
+  # ── Laravel Backend ──────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stb_backend
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    env_file:
+      - ./backend/.env
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: social_travel_booking
+      DB_USERNAME: postgres
+      DB_PASSWORD: your_db_password
+      FIREBASE_CREDENTIALS: /var/www/firebase-service-account.json
+      REVERB_HOST: reverb
+    volumes:
+      - ./backend:/var/www
+      - backend_vendor:/var/www/vendor
+    ports:
+      - "8000:8000"
+    networks:
+      - stb_network
+
+  # ── React Frontend (Production) ──────────────────────────
+  frontend:
+    build:
+      context: ./frontend_web
+      dockerfile: Dockerfile
+    container_name: stb_frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend_web:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "5173:80"
+    networks:
+      - stb_network
+
+  # ── Reverb WebSocket (Realtime) ──────────────────────────────
+  reverb:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stb_reverb
+    depends_on:
+      - postgres
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: social_travel_booking
+      DB_USERNAME: postgres
+      DB_PASSWORD: your_db_password
+    networks:
+      - stb_network
+
+  # ── Queue Worker (Xử lý Job ngầm: AI Chat, Email) ────────────
+  queue:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stb_queue
+    depends_on:
+      - postgres
+    command: php artisan queue:work --tries=3 --timeout=90
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      REVERB_HOST: reverb
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: social_travel_booking
+      DB_USERNAME: postgres
+      DB_PASSWORD: your_db_password
+    volumes:
+      - ./backend:/var/www
+      - backend_vendor:/var/www/vendor
+    networks:
+      - stb_network
+
+networks:
+  stb_network:
+    driver: bridge
+
+volumes:
+  backend_vendor:
+  frontend_node_modules:
+  postgres_data:

@@ -1,0 +1,27 @@
+socialtravelbooking.click {
+    # Backend API
+    handle /api/* {
+        reverse_proxy backend:8000 {
+            header_up X-Forwarded-Proto https
+        }
+    }
+
+    # Images
+    handle /images/* {
+        reverse_proxy backend:8000 {
+            header_up X-Forwarded-Proto https
+        }
+    }
+
+    # WebSocket (Reverb Realtime)
+    handle /app/* {
+        reverse_proxy reverb:8080 {
+            header_up X-Forwarded-Proto https
+        }
+    }
+
+    # Frontend (Mặc định)
+    handle {
+        reverse_proxy frontend:80
+    }
+}

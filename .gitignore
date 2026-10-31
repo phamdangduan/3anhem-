@@ -1,0 +1,33 @@
+# ============================================================
+# .gitignore — Social Travel Booking
+# ============================================================
+
+# ── Laravel Backend ─────────────────────────────────────────
+backend/.env
+backend/vendor/
+backend/node_modules/
+backend/storage/logs/
+backend/storage/framework/cache/
+backend/storage/framework/sessions/
+backend/storage/framework/views/
+backend/bootstrap/cache/
+backend/firebase-service-account.json   # ⚠️ KHÔNG commit file này
+backend/firebase-debug.log
+
+# ── React Frontend ──────────────────────────────────────────
+frontend_web/node_modules/
+frontend_web/dist/
+frontend_web/.env
+frontend_web/.env.local
+frontend_web/.env.production
+
+# ── Docker ──────────────────────────────────────────────────
+.env                        # file .env gốc ở root (docker-compose dùng)
+
+# ── Editor & OS ─────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
