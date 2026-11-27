@@ -44,11 +44,11 @@ class ReviewController extends Controller
                     'images' => $validated['images'] ?? []
                 ]);
 
-                // Cập nhật rating trung bình cho dịch vụ (giả định)
+                // Cập nhật rating trung bình cho dịch vụ
                 $service = Service::find($booking->service_id);
                 if ($service) {
                     $avg = Review::where('service_id', $service->id)->avg('rating');
-                    $service->update(['avg_rating' => $avg]);
+                    $service->update(['rating_avg' => round((float) $avg, 2)]);
                 }
 
                 // Ghi nhận log review mới
