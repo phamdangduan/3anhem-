@@ -74,6 +74,26 @@ class UpsellController extends Controller
         return response()->json(['success' => true, 'data' => $upsells]);
     }
 
+    /**
+     * Lấy danh sách chiến dịch Upsell của chính Provider đang đăng nhập.
+     */
+    public function getProviderUpsells(Request $request)
+    {
+        return $this->index($request);
+    }
+
+    /**
+     * Lấy danh sách chiến dịch Upsell đang kích hoạt cho Internal Automation / n8n.
+     */
+    public function getInternalUpsells()
+    {
+        $upsells = ServiceUpsell::where('is_active', true)
+            ->with(['provider', 'triggerService', 'targetService', 'perkService', 'triggerRoomType', 'targetRoomType'])
+            ->get();
+
+        return response()->json(['success' => true, 'data' => $upsells]);
+    }
+
     public function store(Request $request)
     {
         $user = $request->user();
