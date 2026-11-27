@@ -282,17 +282,22 @@ class PaymentController extends Controller
 
     /**
      * Thanh toán 70% còn lại bằng Tiền mặt (Provider xác nhận thu tiền mặt)
-     * POST /api/payment/remaining/cash
+     * POST /api/provider/bookings/{id}/confirm-cash-payment
      */
-    public function payRemainingCash(Request $request)
+    public function payRemainingCash(Request $request, ?string $id = null)
     {
+        $bookingId = $id ?? $request->input('booking_id');
+        if ($bookingId !== null) {
+            $request->merge(['booking_id' => $bookingId]);
+        }
+
         $request->validate([
             'booking_id' => 'required|uuid|exists:bookings,id',
         ]);
 
         // Only provider can confirm cash payment
         $user    = $request->user;
-        $booking = Booking::where('id', $request->booking_id)
+        $booking = Booking::where('id', $bookingId)
             ->where('payment_type', 'deposit_30')
             ->whereNotNull('deposit_paid_at')
             ->whereNull('remaining_paid_at')
