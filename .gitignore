@@ -31,3 +31,7 @@ frontend_web/.env.production
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ── Database Backups (Không commit file dump lên Git) ──────
+backups/
+*.dump

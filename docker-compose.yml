@@ -108,6 +108,65 @@ services:
     networks:
       - stb_network
 
+  # ── MongoDB 8 Replica Set (Phase 0A — Song song không ảnh hưởng PG) ──
+  mongo:
+    image: mongo:8
+    container_name: stb_mongo
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - stb_network
+
+  mongo-init:
+    image: mongo:8
+    container_name: stb_mongo_init
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mongosh --host mongo:27017 --quiet --eval "
+          try {
+            var s = rs.status();
+            if (s.ok === 1) { print('Replica set rs0 already initialized'); quit(0); }
+          } catch (e) {}
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] });
+          print('Replica set rs0 initiated successfully');
+        "
+    networks:
+      - stb_network
+
+  # ── Redis 7 (Cache, Queue, Session & Atomic Lock) ──────────
+  redis:
+    image: redis:7-alpine
+    container_name: stb_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - stb_network
+
 networks:
   stb_network:
     driver: bridge
@@ -116,3 +175,5 @@ volumes:
   backend_vendor:
   frontend_node_modules:
   postgres_data:
+  mongo_data:
+  redis_data:
