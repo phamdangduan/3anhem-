@@ -244,11 +244,11 @@ const RoomDetailModal = ({ room, onClose }) => {
                             <div className="flex flex-wrap gap-4">
                                 <div className="flex items-center gap-1.5 text-sm font-bold text-slate-600">
                                     <Users size={16} className="text-sky-500" />
-                                    {room.capacity_adults} người lớn {room.capacity_children > 0 && `, ${room.capacity_children} trẻ em`}
+                                    {room.capacity_adults} người lớn
                                 </div>
                                 <div className="flex items-center gap-1.5 text-sm font-bold text-slate-600">
                                     <BedDouble size={16} className="text-sky-500" />
-                                    {room.total_rooms} phòng ngủ
+                                    {room.total_bedrooms || 1} phòng ngủ • {room.total_bathrooms || 1} phòng tắm
                                 </div>
                             </div>
                         </div>
@@ -684,10 +684,9 @@ const ServiceDetail = () => {
         };
         if (isHotel || isHomestay) {
             const adultsPerUnit = selectedRoomType?.capacity_adults || 2;
-            const childrenPerUnit = selectedRoomType?.capacity_children || 0;
             return { 
                 maxAdults: adultsPerUnit * bookingForm.rooms,
-                maxTotal: (adultsPerUnit + childrenPerUnit) * bookingForm.rooms,
+                maxTotal: adultsPerUnit * bookingForm.rooms,
                 label: 'người' 
             };
         }
@@ -1018,8 +1017,8 @@ const ServiceDetail = () => {
                                                         <div className="flex flex-wrap gap-4">
                                                             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
                                                                 <Users size={14} className="text-slate-400" />
-                                                                {room.capacity_adults} người lớn {room.capacity_children > 0 && `, ${room.capacity_children} trẻ em`}
-                                                                {room.total_rooms > 1 && <span className="text-sky-600 ml-2">({room.total_rooms} phòng ngủ)</span>}
+                                                                {room.capacity_adults} người lớn
+                                                                <span className="text-sky-600 ml-2">({room.total_bedrooms || 1} phòng ngủ • {room.total_bathrooms || 1} phòng tắm)</span>
                                                             </div>
                                                             {room.amenities?.slice(0, 3).map((am, i) => (
                                                                 <div key={i} className="flex items-center gap-1.5 text-xs font-bold text-slate-600">

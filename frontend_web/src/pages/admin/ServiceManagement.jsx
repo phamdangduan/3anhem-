@@ -735,11 +735,11 @@ const ServiceManagement = () => {
                                                                             <div className="grid grid-cols-2 gap-3">
                                                                                 <div className="flex items-center gap-2 text-[11px] font-bold text-slate-600 bg-slate-50 px-3 py-2 rounded-xl">
                                                                                     <Users size={12} className="text-emerald-500 shrink-0" />
-                                                                                    <span>Sức chứa: {room.capacity_adults} Lớn {room.capacity_children > 0 && `, ${room.capacity_children} Trẻ`}</span>
+                                                                                    <span>Sức chứa: {room.capacity_adults} Người lớn</span>
                                                                                 </div>
                                                                                 <div className="flex items-center gap-2 text-[11px] font-bold text-slate-600 bg-slate-50 px-3 py-2 rounded-xl">
                                                                                     <Home size={12} className="text-emerald-500 shrink-0" />
-                                                                                    <span>Số phòng: {room.total_rooms} (Kho: {room.inventory})</span>
+                                                                                    <span>{room.total_bedrooms || 1} Ngủ • {room.total_bathrooms || 1} Tắm (Kho: {room.inventory})</span>
                                                                                 </div>
                                                                             </div>
                                                                         </div>

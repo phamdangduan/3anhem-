@@ -96,13 +96,13 @@ class ServiceDetailResource extends JsonResource
                     'rank' => $rt->rank,
                     'description' => $rt->description,
                     'base_price' => (float) $rt->base_price,
-                    'total_rooms' => (int) $rt->total_rooms,
-                    'capacity_adults' => (int) $rt->capacity_adults,
-                    'capacity_children' => (int) $rt->capacity_children,
+                    'total_bedrooms' => (int) ($rt->total_bedrooms ?? 1),
+                    'total_bathrooms' => (int) ($rt->total_bathrooms ?? 1),
+                    'capacity_adults' => (int) ($rt->capacity_adults ?? 1),
                     'amenities' => $rt->amenities ?? [],
                     'images' => $rt->images ?? [],
                     'status' => $rt->status,
-                    'inventory' => (int) $rt->inventory,
+                    'inventory' => (int) ($rt->inventory ?? 0),
                 ]);
             }),
             'availabilities' => $this->availabilities->map(fn($a) => [
