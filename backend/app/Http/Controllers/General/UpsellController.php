@@ -112,9 +112,40 @@ class UpsellController extends Controller
         return response()->json(['success' => true, 'data' => $upsell]);
     }
 
-    public function destroy($id)
+    /**
+     * Xóa chiến dịch Upsell theo quyền sở hữu (Provider chỉ xóa của mình; Admin giữ quyền quản trị).
+     */
+    public function destroy(Request $request, $id)
     {
-        ServiceUpsell::destroy($id);
+        $user = $request->user() ?? $request->attributes->get('userModel');
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        if (!ctype_digit((string) $id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Không tìm thấy chiến dịch Upsell.',
+            ], 404);
+        }
+
+        $upsell = ServiceUpsell::find((int) $id);
+        if (!$upsell) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Không tìm thấy chiến dịch Upsell.',
+            ], 404);
+        }
+
+        if ($user->role !== 'admin' && $upsell->provider_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Bạn không có quyền xóa chiến dịch Upsell này.',
+            ], 403);
+        }
+
+        $upsell->delete();
+
         return response()->json(['success' => true]);
     }
 
