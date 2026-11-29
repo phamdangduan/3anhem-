@@ -9,11 +9,18 @@ const HeroBanner = () => {
     const [searchTab, setSearchTab] = useState('stay');
     const [activeField, setActiveField] = useState(null);
     const [guestCount, setGuestCount] = useState({ adults: 2, children: 0, rooms: 1 });
-    const [checkinDay, setCheckinDay] = useState(15);
-    const [checkinMonth, setCheckinMonth] = useState(3);
-    const [checkoutDay, setCheckoutDay] = useState(20);
-    const [checkoutMonth, setCheckoutMonth] = useState(3);
-    const [calendarMonth, setCalendarMonth] = useState(3);
+    const today = new Date();
+    const defaultCheckin = new Date(today);
+    const defaultCheckout = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2);
+
+    const [checkinDay, setCheckinDay] = useState(defaultCheckin.getDate());
+    const [checkinMonth, setCheckinMonth] = useState(defaultCheckin.getMonth());
+    const [checkinYear, setCheckinYear] = useState(defaultCheckin.getFullYear());
+    const [checkoutDay, setCheckoutDay] = useState(defaultCheckout.getDate());
+    const [checkoutMonth, setCheckoutMonth] = useState(defaultCheckout.getMonth());
+    const [checkoutYear, setCheckoutYear] = useState(defaultCheckout.getFullYear());
+    const [calendarMonth, setCalendarMonth] = useState(defaultCheckin.getMonth());
+    const [calendarYear, setCalendarYear] = useState(defaultCheckin.getFullYear());
     const wrapperRef = useRef(null);
 
     const handleSearch = () => {
@@ -31,7 +38,7 @@ const HeroBanner = () => {
     const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
     const daysCount = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-    const fmtDate = (d, m) => `${d} Th${String(m + 1).padStart(2, '0')}`;
+    const fmtDate = (d, m, y) => `${String(d).padStart(2, '0')}/${String(m + 1).padStart(2, '0')}/${y}`;
 
     useEffect(() => {
         const handler = (e) => {
@@ -49,21 +56,53 @@ const HeroBanner = () => {
         if (activeField === 'checkin') {
             setCheckinDay(day);
             setCheckinMonth(calendarMonth);
+            setCheckinYear(calendarYear);
+            const selectedDate = new Date(calendarYear, calendarMonth, day);
+            const currentCheckout = new Date(checkoutYear, checkoutMonth, checkoutDay);
+            if (currentCheckout <= selectedDate) {
+                const nextCheckout = new Date(calendarYear, calendarMonth, day + 1);
+                setCheckoutDay(nextCheckout.getDate());
+                setCheckoutMonth(nextCheckout.getMonth());
+                setCheckoutYear(nextCheckout.getFullYear());
+            }
+            setActiveField('checkout');
         } else if (activeField === 'checkout') {
             setCheckoutDay(day);
             setCheckoutMonth(calendarMonth);
+            setCheckoutYear(calendarYear);
+            setActiveField(null);
         }
     };
 
     const isDayDisabled = (day) => {
-        if (activeField !== 'checkout') return false;
-        if (calendarMonth < checkinMonth) return true;
-        if (calendarMonth === checkinMonth && day <= checkinDay) return true;
+        const candidate = new Date(calendarYear, calendarMonth, day);
+        const minToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        if (candidate < minToday) return true;
+        if (activeField === 'checkout') {
+            const checkinDate = new Date(checkinYear, checkinMonth, checkinDay);
+            if (candidate <= checkinDate) return true;
+        }
         return false;
     };
 
-    const handlePrevMonth = (e) => { e.stopPropagation(); setCalendarMonth(m => Math.max(0, m - 1)); };
-    const handleNextMonth = (e) => { e.stopPropagation(); setCalendarMonth(m => Math.min(11, m + 1)); };
+    const handlePrevMonth = (e) => {
+        e.stopPropagation();
+        if (calendarMonth === 0) {
+            setCalendarMonth(11);
+            setCalendarYear(y => y - 1);
+        } else {
+            setCalendarMonth(m => m - 1);
+        }
+    };
+    const handleNextMonth = (e) => {
+        e.stopPropagation();
+        if (calendarMonth === 11) {
+            setCalendarMonth(0);
+            setCalendarYear(y => y + 1);
+        } else {
+            setCalendarMonth(m => m + 1);
+        }
+    };
 
     const showCalendar = activeField === 'checkin' || activeField === 'checkout';
     const showGuests = activeField === 'guests';
@@ -119,12 +158,12 @@ const HeroBanner = () => {
                                             />
                                         </SearchField>
                                         <Divider />
-                                        <SearchField icon={<Calendar size={18} />} label="Ngày đến" active={activeField === 'checkin'} onClick={() => setActiveField(activeField === 'checkin' ? null : 'checkin')} hasChevron chevronOpen={activeField === 'checkin'}>
-                                            <span className="text-slate-700 font-bold text-sm">{fmtDate(checkinDay, checkinMonth)}</span>
+                                        <SearchField icon={<Calendar size={18} />} label="Ngày đến" active={activeField === 'checkin'} onClick={() => { setCalendarMonth(checkinMonth); setCalendarYear(checkinYear); setActiveField(activeField === 'checkin' ? null : 'checkin'); }} hasChevron chevronOpen={activeField === 'checkin'}>
+                                            <span className="text-slate-700 font-bold text-sm">{fmtDate(checkinDay, checkinMonth, checkinYear)}</span>
                                         </SearchField>
                                         <Divider />
-                                        <SearchField icon={<Calendar size={18} />} label="Ngày đi" active={activeField === 'checkout'} onClick={() => setActiveField(activeField === 'checkout' ? null : 'checkout')} hasChevron chevronOpen={activeField === 'checkout'}>
-                                            <span className="text-slate-700 font-bold text-sm">{fmtDate(checkoutDay, checkoutMonth)}</span>
+                                        <SearchField icon={<Calendar size={18} />} label="Ngày đi" active={activeField === 'checkout'} onClick={() => { setCalendarMonth(checkoutMonth); setCalendarYear(checkoutYear); setActiveField(activeField === 'checkout' ? null : 'checkout'); }} hasChevron chevronOpen={activeField === 'checkout'}>
+                                            <span className="text-slate-700 font-bold text-sm">{fmtDate(checkoutDay, checkoutMonth, checkoutYear)}</span>
                                         </SearchField>
                                         <Divider />
                                         <SearchField icon={<Users size={18} />} label="Khách & Phòng" active={activeField === 'guests'} onClick={() => setActiveField(activeField === 'guests' ? null : 'guests')} hasChevron chevronOpen={activeField === 'guests'}>
@@ -144,8 +183,8 @@ const HeroBanner = () => {
                                             />
                                         </SearchField>
                                         <Divider />
-                                        <SearchField icon={<Calendar size={18} />} label="Ngày khởi hành" active={activeField === 'checkin'} onClick={() => setActiveField(activeField === 'checkin' ? null : 'checkin')} hasChevron chevronOpen={activeField === 'checkin'}>
-                                            <span className="text-slate-700 font-bold text-sm">{fmtDate(checkinDay, checkinMonth)}</span>
+                                        <SearchField icon={<Calendar size={18} />} label="Ngày khởi hành" active={activeField === 'checkin'} onClick={() => { setCalendarMonth(checkinMonth); setCalendarYear(checkinYear); setActiveField(activeField === 'checkin' ? null : 'checkin'); }} hasChevron chevronOpen={activeField === 'checkin'}>
+                                            <span className="text-slate-700 font-bold text-sm">{fmtDate(checkinDay, checkinMonth, checkinYear)}</span>
                                         </SearchField>
                                         <Divider />
                                         <SearchField icon={<Users size={18} />} label="Số người" active={activeField === 'guests'} onClick={() => setActiveField(activeField === 'guests' ? null : 'guests')} hasChevron chevronOpen={activeField === 'guests'}>
@@ -171,17 +210,17 @@ const HeroBanner = () => {
                                 onClick={(e) => e.stopPropagation()}>
                                 <div className="flex justify-between items-center mb-4">
                                     <button onClick={handlePrevMonth} className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full"><ChevronLeft size={16} /></button>
-                                    <span className="font-bold text-slate-800 text-sm">{monthNames[calendarMonth]}, 2026</span>
+                                    <span className="font-bold text-slate-800 text-sm">{monthNames[calendarMonth]}, {calendarYear}</span>
                                     <button onClick={handleNextMonth} className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full"><ChevronRight size={16} /></button>
                                 </div>
                                 <div className="grid grid-cols-7 gap-0.5 text-center">
                                     {['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'].map(d => (
                                         <span key={d} className="text-[10px] font-bold text-gray-400 py-1">{d}</span>
                                     ))}
-                                    {Array.from({ length: daysCount[calendarMonth] }).map((_, i) => {
+                                    {Array.from({ length: new Date(calendarYear, calendarMonth + 1, 0).getDate() }).map((_, i) => {
                                         const day = i + 1;
-                                        const sel = (activeField === 'checkin' && checkinDay === day && checkinMonth === calendarMonth) ||
-                                            (activeField === 'checkout' && checkoutDay === day && checkoutMonth === calendarMonth);
+                                        const sel = (activeField === 'checkin' && checkinDay === day && checkinMonth === calendarMonth && checkinYear === calendarYear) ||
+                                            (activeField === 'checkout' && checkoutDay === day && checkoutMonth === calendarMonth && checkoutYear === calendarYear);
                                         const dis = isDayDisabled(day);
                                         return (
                                             <button key={i} disabled={dis}

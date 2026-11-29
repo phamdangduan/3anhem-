@@ -11,13 +11,13 @@ import { getFirestore } from "firebase/firestore";
 import { getAnalytics } from "firebase/analytics";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA51XmvcPlcvl9aTkVjN5PE__xuEoFzgME",
-  authDomain: "socialtravelbooking.firebaseapp.com",
-  projectId: "socialtravelbooking",
-  storageBucket: "socialtravelbooking.firebasestorage.app",
-  messagingSenderId: "381847101639",
-  appId: "1:381847101639:web:fad4a94c294b2b6e075ee2",
-  measurementId: "G-XSNZ6G8B7H"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyA-b3i_ryEnpGAr2kQCQo150umMtV5KCyc",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "socialtravelbooking-staging.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "socialtravelbooking-staging",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "socialtravelbooking-staging.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "655430695731",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:655430695731:web:a59bd853d3f6054cdb5c46",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-X1D2PLFLLP"
 };
 
 // Khởi tạo Firebase App

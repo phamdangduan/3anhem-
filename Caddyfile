@@ -1,5 +1,5 @@
 socialtravelbooking.click {
-    # Backend API
+    # Backend API (NestJS)
     handle /api/* {
         reverse_proxy backend:8000 {
             header_up X-Forwarded-Proto https
@@ -13,9 +13,9 @@ socialtravelbooking.click {
         }
     }
 
-    # WebSocket (Reverb Realtime)
+    # WebSocket (Soketi Realtime)
     handle /app/* {
-        reverse_proxy reverb:8080 {
+        reverse_proxy soketi:8080 {
             header_up X-Forwarded-Proto https
         }
     }

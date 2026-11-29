@@ -1,114 +1,6 @@
 services:
 
-  # ── PostgreSQL Database ─────────────────────────────────────
-  postgres:
-    image: postgres:16-alpine
-    container_name: stb_postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: social_travel_booking
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: your_db_password
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - stb_network
-
-  # ── Laravel Backend ──────────────────────────────────────
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: stb_backend
-    restart: unless-stopped
-    depends_on:
-      - postgres
-    env_file:
-      - ./backend/.env
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_DATABASE: social_travel_booking
-      DB_USERNAME: postgres
-      DB_PASSWORD: your_db_password
-      FIREBASE_CREDENTIALS: /var/www/firebase-service-account.json
-      REVERB_HOST: reverb
-    volumes:
-      - ./backend:/var/www
-      - backend_vendor:/var/www/vendor
-    ports:
-      - "8000:8000"
-    networks:
-      - stb_network
-
-  # ── React Frontend (Production) ──────────────────────────
-  frontend:
-    build:
-      context: ./frontend_web
-      dockerfile: Dockerfile
-    container_name: stb_frontend
-    restart: unless-stopped
-    volumes:
-      - ./frontend_web:/app
-      - frontend_node_modules:/app/node_modules
-    ports:
-      - "5173:80"
-    networks:
-      - stb_network
-
-  # ── Reverb WebSocket (Realtime) ──────────────────────────────
-  reverb:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: stb_reverb
-    depends_on:
-      - postgres
-    command: php artisan reverb:start --host=0.0.0.0 --port=8080
-    ports:
-      - "8080:8080"
-    restart: unless-stopped
-    env_file:
-      - ./backend/.env
-    environment:
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_DATABASE: social_travel_booking
-      DB_USERNAME: postgres
-      DB_PASSWORD: your_db_password
-    networks:
-      - stb_network
-
-  # ── Queue Worker (Xử lý Job ngầm: AI Chat, Email) ────────────
-  queue:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: stb_queue
-    depends_on:
-      - postgres
-    command: php artisan queue:work --tries=3 --timeout=90
-    restart: unless-stopped
-    env_file:
-      - ./backend/.env
-    environment:
-      REVERB_HOST: reverb
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_DATABASE: social_travel_booking
-      DB_USERNAME: postgres
-      DB_PASSWORD: your_db_password
-    volumes:
-      - ./backend:/var/www
-      - backend_vendor:/var/www/vendor
-    networks:
-      - stb_network
-
-  # ── MongoDB 8 Replica Set (Phase 0A — Song song không ảnh hưởng PG) ──
+  # ── MongoDB 8 Replica Set (Primary Database) ───────────────
   mongo:
     image: mongo:8
     container_name: stb_mongo
@@ -149,7 +41,7 @@ services:
     networks:
       - stb_network
 
-  # ── Redis 7 (Cache, Queue, Session & Atomic Lock) ──────────
+  # ── Redis 7 (Cache, Role Cache & Distributed Lock) ─────────
   redis:
     image: redis:7-alpine
     container_name: stb_redis
@@ -167,13 +59,80 @@ services:
     networks:
       - stb_network
 
+  # ── Soketi WebSocket Server (Pusher/Echo Realtime) ─────────
+  soketi:
+    image: quay.io/soketi/soketi:1.6-16-alpine
+    container_name: stb_soketi
+    restart: unless-stopped
+    environment:
+      SOKETI_DEBUG: "1"
+      SOKETI_DEFAULT_APP_ID: stb_app
+      SOKETI_DEFAULT_APP_KEY: stb_app_key
+      SOKETI_DEFAULT_APP_SECRET: stb_app_secret
+      SOKETI_PORT: "8080"
+    ports:
+      - "8080:8080"
+    networks:
+      - stb_network
+
+  # ── NestJS Backend (REST API & Outbox Relay Worker) ────────
+  backend:
+    build:
+      context: ./backend_nest
+      dockerfile: Dockerfile
+    container_name: stb_backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      soketi:
+        condition: service_started
+    env_file:
+      - ./backend_nest/.env
+    environment:
+      NODE_ENV: development
+      PORT: 8000
+      MONGODB_URI: mongodb://mongo:27017/social_travel_booking_nest?replicaSet=rs0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FIREBASE_CREDENTIALS_PATH: /app/firebase-service-account.json
+      BROADCAST_APP_ID: stb_app
+      BROADCAST_APP_KEY: stb_app_key
+      BROADCAST_APP_SECRET: stb_app_secret
+      BROADCAST_HOST: soketi
+      BROADCAST_PORT: 8080
+      BROADCAST_SCHEME: http
+      APP_URL: http://localhost:8000/api
+    volumes:
+      - ./backend_nest/storage:/app/storage
+      - ./backend_nest/public:/app/public
+    ports:
+      - "8000:8000"
+    networks:
+      - stb_network
+
+  # ── React Frontend (Production) ────────────────────────────
+  frontend:
+    build:
+      context: ./frontend_web
+      dockerfile: Dockerfile
+    container_name: stb_frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend_web:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "5173:80"
+    networks:
+      - stb_network
+
 networks:
   stb_network:
     driver: bridge
 
 volumes:
-  backend_vendor:
   frontend_node_modules:
-  postgres_data:
   mongo_data:
   redis_data:

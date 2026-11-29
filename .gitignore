@@ -32,6 +32,18 @@ frontend_web/.env.production
 Thumbs.db
 desktop.ini
 
+# ── NestJS Backend (Phase 0+) ────────────────────────────────
+backend_nest/node_modules/
+backend_nest/dist/
+backend_nest/coverage/
+backend_nest/*.tsbuildinfo
+backend_nest/storage/
+backend_nest/.env
+backend_nest/.env.*
+!backend_nest/.env.example
+!backend_nest/.env.staging.example
+backend_nest/firebase-service-account.json
+
 # ── Database Backups (Không commit file dump lên Git) ──────
 backups/
 *.dump
