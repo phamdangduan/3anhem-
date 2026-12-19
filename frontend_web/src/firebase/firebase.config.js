@@ -11,13 +11,13 @@ import { getFirestore } from "firebase/firestore";
 import { getAnalytics } from "firebase/analytics";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyA-b3i_ryEnpGAr2kQCQo150umMtV5KCyc",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "socialtravelbooking-staging.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "socialtravelbooking-staging",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "socialtravelbooking-staging.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "655430695731",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:655430695731:web:a59bd853d3f6054cdb5c46",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-X1D2PLFLLP"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyA7ks8l7N4NZt4iORgC1DUS0WiR0y7QX9Y",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "fir-service-account-66a52.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "fir-service-account-66a52",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "fir-service-account-66a52.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "215116111375",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:215116111375:web:2afc150050213fc5b60d7a",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-C7GDNZVZWB"
 };
 
 // Khởi tạo Firebase App
