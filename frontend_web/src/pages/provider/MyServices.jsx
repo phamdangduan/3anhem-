@@ -1222,52 +1222,65 @@ const MyServices = () => {
 
     const getTypeBadge = (type) => {
         const map = {
-            tour: { cls: 'bg-blue-50 text-blue-600 border border-blue-100', label: 'Tour' },
-            hotel: { cls: 'bg-purple-50 text-purple-600 border border-purple-100', label: 'Khách sạn' },
-            homestay: { cls: 'bg-pink-50 text-pink-600 border border-pink-100', label: 'Homestay' },
-            vehicle: { cls: 'bg-orange-50 text-orange-600 border border-orange-100', label: 'Phương tiện' },
+            tour: { cls: 'bg-sky-50 text-[#0284C7] border border-sky-200/80', label: 'Tour' },
+            hotel: { cls: 'bg-slate-100 text-[#0C4A6E] border border-slate-200', label: 'Khách sạn' },
+            homestay: { cls: 'bg-amber-50 text-amber-700 border border-amber-200/80', label: 'Homestay' },
+            vehicle: { cls: 'bg-slate-100 text-slate-700 border border-slate-200', label: 'Phương tiện' },
         };
         const t = map[type] || map.tour;
-        return <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg ${t.cls}`}>{t.label}</span>;
+        return <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md ${t.cls}`}>{t.label}</span>;
     };
 
     return (
         <>
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-2xl font-black text-slate-900 tracking-tight">Dịch vụ của tôi</h2>
-                        <p className="text-gray-500 text-sm mt-1 font-medium">Quản lý các dịch vụ bạn đang cung cấp.</p>
+                        <h1 className="text-2xl font-extrabold text-slate-900 text-balance">Dịch vụ của tôi</h1>
+                        <p className="text-slate-500 text-sm mt-1">Quản lý danh sách tour, khách sạn và homestay bạn đang cung cấp.</p>
                     </div>
-                    <div className="flex gap-2">
-                        {/* <button onClick={() => setShowUpsellManager(true)} className="flex items-center gap-2 px-5 py-3 bg-indigo-50 text-indigo-600 rounded-2xl text-sm font-bold hover:bg-indigo-100 transition-all">
-                            <ArrowUp size={18} /> Chiến dịch Upsell
-                        </button> */}
-                        <button onClick={handleOpenCreate} className="flex items-center gap-2 px-5 py-3 bg-emerald-600 text-white rounded-2xl text-sm font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20">
-                            <Plus size={18} /> Thêm dịch vụ
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={handleOpenCreate}
+                        className="self-start sm:self-auto inline-flex items-center gap-2 px-4 h-10 bg-[#0C4A6E] hover:bg-[#0284C7] text-white rounded-xl text-sm font-semibold transition-colors shrink-0"
+                    >
+                        <Plus size={17} />
+                        <span>Thêm dịch vụ</span>
+                    </button>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="relative flex-1 group">
-                        <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors" size={20} />
+                {/* Search + Type Filter Bar */}
+                <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                         <input
                             type="text"
-                            placeholder="Tìm kiếm dịch vụ..."
-                            className="w-full pl-14 pr-6 py-4 bg-white border border-slate-100 rounded-[22px] shadow-sm focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 outline-none transition-all font-bold text-slate-800 placeholder:text-slate-300 placeholder:font-medium"
+                            aria-label="Tìm kiếm dịch vụ"
+                            placeholder="Tìm kiếm dịch vụ theo tên..."
+                            className="w-full pl-10 pr-4 h-11 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#0EA5E9]/30 focus:border-[#0EA5E9] outline-none transition-colors text-sm font-medium text-slate-800 placeholder:text-slate-400"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <div className="flex items-center gap-2">
-                        <div className="flex bg-white p-1 border border-slate-100 rounded-[22px] shadow-sm">
-                            {['all', 'tour', 'hotel', 'homestay', 'vehicle'].map(opt => (
-                                <button key={opt} onClick={() => setTypeFilter(opt)}
-                                    className={`px-4 py-2.5 rounded-[18px] text-xs font-bold transition-all ${typeFilter === opt ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50'}`}>
-                                    {opt === 'all' ? 'Tất cả' : opt.charAt(0).toUpperCase() + opt.slice(1)}
-                                </button>
-                            ))}
+                    <div className="flex items-center overflow-x-auto scrollbar-hide">
+                        <div className="inline-flex bg-white p-1 border border-slate-200 rounded-xl gap-1">
+                            {['all', 'tour', 'hotel', 'homestay', 'vehicle'].map(opt => {
+                                const labels = { all: 'Tất cả', tour: 'Tour', hotel: 'Khách sạn', homestay: 'Homestay', vehicle: 'Phương tiện' };
+                                return (
+                                    <button
+                                        type="button"
+                                        key={opt}
+                                        onClick={() => setTypeFilter(opt)}
+                                        className={`px-3.5 h-9 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                                            typeFilter === opt
+                                                ? 'bg-[#0C4A6E] text-white'
+                                                : 'text-slate-600 hover:bg-slate-100'
+                                        }`}
+                                    >
+                                        {labels[opt] || opt}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
@@ -1277,111 +1290,163 @@ const MyServices = () => {
                         {[...Array(5)].map((_, i) => <ServiceCardSkeleton key={i} />)}
                     </div>
                 ) : services.length === 0 ? (
-                    <div className="py-20 text-center text-slate-400 font-medium bg-white rounded-3xl border border-dashed border-slate-100 shadow-sm">
-                        <Package size={48} className="mx-auto mb-4 opacity-20" />
-                        <p>Không có dịch vụ nào phù hợp với tìm kiếm của bạn.</p>
+                    <div className="py-16 text-center text-slate-500 bg-white rounded-2xl border border-dashed border-slate-200">
+                        <Package size={40} className="mx-auto mb-3 text-slate-300" />
+                        <p className="font-semibold text-slate-700 text-sm">Chưa có dịch vụ nào phù hợp</p>
+                        <p className="text-xs text-slate-400 mt-1 mb-5">Thử đổi từ khóa lọc hoặc tạo dịch vụ mới ngay.</p>
+                        <button
+                            type="button"
+                            onClick={handleOpenCreate}
+                            className="inline-flex items-center gap-2 px-4 h-10 bg-[#0C4A6E] hover:bg-[#0284C7] text-white rounded-xl text-sm font-semibold transition-colors"
+                        >
+                            <Plus size={16} />
+                            <span>Thêm dịch vụ</span>
+                        </button>
                     </div>
                 ) : (
                     <>
-                        <div className="grid gap-4">
+                        <div className="space-y-3">
                             {services.map(service => {
                                 const isTemp = String(service.id).startsWith('temp-');
                                 const isUpdating = service.isOptimistic && !isTemp;
                                 const isAdding = service.isOptimistic && isTemp;
 
                                 return (
-                                    <div key={service.id} className={`bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition-all group ${isUpdating ? 'optimistic-updating' : ''} ${isAdding ? 'optimistic-adding' : ''}`}>
-                                        {isAdding && <div className="optimistic-adding-text text-[10px] font-bold uppercase tracking-widest">Đang thêm dịch vụ mới...</div>}
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-4 flex-1 min-w-0">
-                                                <div className="w-16 h-16 bg-slate-100 rounded-xl overflow-hidden flex-shrink-0">
-                                                    {service.media?.[0]?.url
-                                                        ? <img src={service.media[0].url} className="w-full h-full object-cover" alt={service.name} />
-                                                        : <div className="w-full h-full flex items-center justify-center text-slate-300"><ImageIcon size={24} /></div>}
+                                    <div
+                                        key={service.id}
+                                        className={`bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs hover:border-sky-300 transition-colors ${isUpdating ? 'optimistic-updating' : ''} ${isAdding ? 'optimistic-adding' : ''}`}
+                                    >
+                                        {isAdding && (
+                                            <div className="optimistic-adding-text text-xs font-bold uppercase">
+                                                Đang thêm dịch vụ mới...
+                                            </div>
+                                        )}
+
+                                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                            {/* Left: Thumbnail + Info */}
+                                            <div className="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                                                <div className="size-16 sm:size-[72px] bg-slate-100 rounded-xl overflow-hidden shrink-0 border border-slate-200/70">
+                                                    {service.media?.[0]?.url ? (
+                                                        <img src={service.media[0].url} className="w-full h-full object-cover" alt={service.name} loading="lazy" />
+                                                    ) : (
+                                                        <div className="w-full h-full flex items-center justify-center text-slate-300">
+                                                            <ImageIcon size={22} />
+                                                        </div>
+                                                    )}
                                                 </div>
-                                                <div>
-                                                    <h3 className="text-sm font-black text-slate-900 truncate uppercase">{service.name}</h3>
-                                                    <div className="flex flex-col gap-1.5 mt-1.5">
-                                                        <div className="flex gap-2">{getTypeBadge(service.type)} {getStatusBadge(service.status)}</div>
+
+                                                <div className="min-w-0 flex-1">
+                                                    <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 truncate">
+                                                        {service.name}
+                                                    </h3>
+
+                                                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                                                        {getTypeBadge(service.type)}
+                                                        {getStatusBadge(service.status)}
                                                         {service.status === 'active' && service.approval_note && (
-                                                            <div className="text-[9px] text-emerald-600 flex items-center gap-1 font-bold bg-emerald-50/50 px-2 py-1 rounded-lg w-max">
-                                                                <ShieldCheck size={10} /> {service.approval_note}
-                                                            </div>
+                                                            <span className="text-[11px] text-emerald-700 inline-flex items-center gap-1 font-medium bg-emerald-50 px-2 py-0.5 rounded-md">
+                                                                <ShieldCheck size={12} /> {service.approval_note}
+                                                            </span>
                                                         )}
                                                     </div>
-                                                    <div className="flex items-center gap-4 mt-2 text-[10px] text-slate-400 font-bold uppercase">
-                                                        <span className="flex items-center gap-1"><MapPin size={11} /> {service.location?.name || '---'}</span>
+
+                                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-slate-500 font-medium">
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <MapPin size={13} className="text-slate-400" />
+                                                            {service.location?.name || '---'}
+                                                        </span>
                                                         {service.type === 'tour' && (service.duration_days || service.duration_nights) && (
-                                                            <span className="flex items-center gap-1"><Clock size={11} /> {service.duration_days}N {service.duration_nights}Đ</span>
+                                                            <span className="inline-flex items-center gap-1 tabular-nums">
+                                                                <Clock size={13} className="text-slate-400" />
+                                                                {service.duration_days}N {service.duration_nights}Đ
+                                                            </span>
                                                         )}
                                                         {service.type === 'vehicle' && (
-                                                            <span className="flex items-center gap-1 text-indigo-500"><Car size={11} /> {service.seats} chỗ • {service.vehicle_type === 'self_drive' ? 'Tự lái' : 'Có tài'}</span>
+                                                            <span className="inline-flex items-center gap-1 text-[#0284C7]">
+                                                                <Car size={13} />
+                                                                {service.seats} chỗ • {service.vehicle_type === 'self_drive' ? 'Tự lái' : 'Có tài'}
+                                                            </span>
                                                         )}
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-4">
-                                                <div className="text-right">
-                                                    <p className="text-lg font-black text-emerald-600">{Number(service.base_price).toLocaleString()}₫</p>
-                                                    <p className="text-[10px] text-slate-400 font-bold uppercase">{service.price_unit === 'per_person' ? '/người' : '/phòng'}</p>
+
+                                            {/* Right: Aligned Price + Always-visible Action Bar */}
+                                            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
+                                                <div className="text-left sm:text-right min-w-[120px]">
+                                                    <p className="text-base sm:text-lg font-extrabold text-[#0C4A6E] tabular-nums leading-tight">
+                                                        {Number(service.base_price).toLocaleString('vi-VN')}₫
+                                                    </p>
+                                                    <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                                                        {service.price_unit === 'per_person' ? '/ người' : '/ phòng'}
+                                                    </p>
                                                 </div>
 
-                                                {/* Action buttons */}
                                                 {!service.isOptimistic && (
-                                                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                                                        {/* Lịch trình - chỉ cho tour */}
+                                                    <div className="flex flex-wrap items-center gap-1.5">
                                                         {service.type === 'tour' && (
                                                             <button
+                                                                type="button"
                                                                 onClick={() => setScheduleService(service)}
                                                                 title="Quản lý lịch trình"
-                                                                className="p-2 text-slate-300 hover:text-sky-600 hover:bg-sky-50 rounded-xl flex flex-col items-center gap-0.5"
+                                                                className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200/80 hover:border-sky-300 hover:text-[#0284C7] hover:bg-sky-50 transition-colors"
                                                             >
-                                                                <CalendarDays size={15} />
-                                                                <span className="text-[9px] font-bold leading-none">Lịch trình</span>
+                                                                <CalendarDays size={14} />
+                                                                <span>Lịch trình</span>
                                                             </button>
                                                         )}
 
-                                                        {/* Tiện nghi - cho hotel/homestay và cả tour (includes/excludes) */}
                                                         <button
+                                                            type="button"
                                                             onClick={() => setAmenitiesService(service)}
                                                             title="Tiện nghi & Chi tiết"
-                                                            className="p-2 text-slate-300 hover:text-amber-600 hover:bg-amber-50 rounded-xl flex flex-col items-center gap-0.5"
+                                                            className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200/80 hover:border-amber-300 hover:text-amber-700 hover:bg-amber-50 transition-colors"
                                                         >
-                                                            <Star size={15} />
-                                                            <span className="text-[9px] font-bold leading-none">Tiện nghi</span>
+                                                            <Star size={14} />
+                                                            <span>Tiện nghi</span>
                                                         </button>
 
-                                                        {/* Quản lý loại phòng - chỉ cho hotel/homestay */}
                                                         {(service.type === 'hotel' || service.type === 'homestay') && (
                                                             <button
+                                                                type="button"
                                                                 onClick={() => setRoomTypeService(service)}
                                                                 title="Quản lý phòng"
-                                                                className="p-2 text-slate-300 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl flex flex-col items-center gap-0.5"
+                                                                className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200/80 hover:border-sky-300 hover:text-[#0284C7] hover:bg-sky-50 transition-colors"
                                                             >
-                                                                <Bed size={15} />
-                                                                <span className="text-[9px] font-bold leading-none">Phòng</span>
+                                                                <Bed size={14} />
+                                                                <span>Phòng</span>
                                                             </button>
                                                         )}
 
-                                                        {/* Trạng thái khả dụng (Số chỗ/phòng) - Chỉ cho Tour */}
                                                         {service.type === 'tour' && (
                                                             <button
+                                                                type="button"
                                                                 onClick={() => setAvailabilityService(service)}
                                                                 title="Trạng thái khả dụng"
-                                                                className="p-2 text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl flex flex-col items-center gap-0.5"
+                                                                className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200/80 hover:border-sky-300 hover:text-[#0284C7] hover:bg-sky-50 transition-colors"
                                                             >
-                                                                <CalendarDays size={15} />
-                                                                <span className="text-[9px] font-bold leading-none">Trống</span>
+                                                                <CalendarDays size={14} />
+                                                                <span>Trống</span>
                                                             </button>
                                                         )}
 
-                                                        <button onClick={() => handleOpenEdit(service)} className="p-2 text-slate-300 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl flex flex-col items-center gap-0.5">
-                                                            <Edit3 size={15} />
-                                                            <span className="text-[9px] font-bold leading-none">Sửa</span>
+                                                        <button
+                                                            type="button"
+                                                            aria-label={`Sửa ${service.name}`}
+                                                            onClick={() => handleOpenEdit(service)}
+                                                            title="Chỉnh sửa"
+                                                            className="size-8 inline-flex items-center justify-center rounded-lg text-slate-600 bg-slate-50 border border-slate-200/80 hover:border-sky-300 hover:text-[#0284C7] hover:bg-sky-50 transition-colors"
+                                                        >
+                                                            <Edit3 size={14} />
                                                         </button>
-                                                        <button onClick={() => setConfirmDelete({ id: service.id, name: service.name })} className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl flex flex-col items-center gap-0.5">
-                                                            <Trash2 size={15} />
-                                                            <span className="text-[9px] font-bold leading-none">Xóa</span>
+                                                        <button
+                                                            type="button"
+                                                            aria-label={`Xóa ${service.name}`}
+                                                            onClick={() => setConfirmDelete({ id: service.id, name: service.name })}
+                                                            title="Xóa dịch vụ"
+                                                            className="size-8 inline-flex items-center justify-center rounded-lg text-slate-600 bg-slate-50 border border-slate-200/80 hover:border-rose-300 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                                                        >
+                                                            <Trash2 size={14} />
                                                         </button>
                                                     </div>
                                                 )}
