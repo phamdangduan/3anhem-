@@ -176,7 +176,16 @@ const Counter = ({ label, sublabel, value, min = 0, max = 10, onChange }) => (
     </div>
 );
 
-const backendBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace('/api', '');
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/+$/, '');
+const backendBaseUrl = apiBaseUrl.replace(/\/api$/, '');
+
+const resolveRoomImage = (img) => {
+    if (!img) return 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400';
+    if (img.startsWith('http://') || img.startsWith('https://')) return img;
+    if (img.startsWith('/images/') || img.startsWith('/storage/')) return `${apiBaseUrl}${img}`;
+    if (img.startsWith('images/') || img.startsWith('storage/')) return `${apiBaseUrl}/${img}`;
+    return `${apiBaseUrl}/storage/${img}`;
+};
 
 const RoomDetailModal = ({ room, onClose }) => {
     const [activeImg, setActiveImg] = useState(0);
@@ -201,7 +210,7 @@ const RoomDetailModal = ({ room, onClose }) => {
                         {images.length > 0 ? (
                             <>
                                 <img 
-                                    src={images[activeImg].startsWith('http') ? images[activeImg] : `${backendBaseUrl}/storage/${images[activeImg]}`} 
+                                    src={resolveRoomImage(images[activeImg])} 
                                     alt={room.name}
                                     className="w-full h-full object-cover"
                                 />
@@ -986,12 +995,17 @@ const ServiceDetail = () => {
                                                             : 'border-slate-100 hover:border-slate-200 bg-white hover:shadow-sm'
                                                     }`}
                                                 >
-                                                    <div className="w-full md:w-48 h-32 rounded-xl overflow-hidden shrink-0">
+                                                    <div className="relative w-full md:w-48 h-32 rounded-xl overflow-hidden shrink-0">
                                                         <img 
-                                                            src={room.images?.[0] || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400'} 
+                                                            src={resolveRoomImage(room.images?.[0])} 
                                                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
                                                             alt={room.name} 
                                                         />
+                                                        {selectedRoomType?.id === room.id && (
+                                                            <div className="absolute top-2 left-2 bg-sky-500 text-white p-1 rounded-full shadow-lg">
+                                                                <CheckCircle2 size={16} />
+                                                            </div>
+                                                        )}
                                                     </div>
                                                     <div className="flex-1">
                                                         <div className="flex justify-between items-start mb-1">
@@ -1028,11 +1042,6 @@ const ServiceDetail = () => {
                                                             ))}
                                                         </div>
                                                     </div>
-                                                    {selectedRoomType?.id === room.id && (
-                                                        <div className="absolute top-4 right-4 bg-sky-500 text-white p-1 rounded-full shadow-lg">
-                                                            <CheckCircle2 size={16} />
-                                                        </div>
-                                                    )}
                                                 </div>
                                             ))}
                                         </div>

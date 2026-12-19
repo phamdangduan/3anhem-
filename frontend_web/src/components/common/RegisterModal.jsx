@@ -175,7 +175,7 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
                 </div>
 
                 {/* Right side - Register Form */}
-                <div className="w-full lg:w-1/2 p-8 md:p-10 overflow-y-auto no-scrollbar">
+                <div className="w-full lg:w-1/2 p-6 md:p-8 max-h-[90vh] overflow-y-auto">
                     <button onClick={onClose} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors cursor-pointer">
                         <X size={16} />
                     </button>

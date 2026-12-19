@@ -1,0 +1,114 @@
+name: CI/CD Deploy to AWS EC2 (ECR)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-1
+
+jobs:
+  ci-backend:
+    name: Backend Build & Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend_nest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend_nest/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx jest --testPathPattern="test/unit" --forceExit --runInBand
+
+  ci-frontend:
+    name: Frontend Build Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend_web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend_web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  deploy-aws:
+    name: Build ECR Images & Deploy to EC2
+    needs: [ci-backend, ci-frontend]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & Push Backend Image to ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/stb-backend:$IMAGE_TAG -t $ECR_REGISTRY/stb-backend:latest ./backend_nest
+          docker push $ECR_REGISTRY/stb-backend:$IMAGE_TAG
+          docker push $ECR_REGISTRY/stb-backend:latest
+
+      - name: Build & Push Frontend Image to ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            --build-arg VITE_API_URL="${{ secrets.VITE_API_URL }}" \
+            --build-arg VITE_REVERB_APP_KEY="stb_app_key" \
+            --build-arg VITE_REVERB_HOST="${{ secrets.VITE_REVERB_HOST }}" \
+            --build-arg VITE_REVERB_PORT="443" \
+            --build-arg VITE_REVERB_SCHEME="https" \
+            --build-arg VITE_CLOUDINARY_CLOUD_NAME="${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}" \
+            --build-arg VITE_CLOUDINARY_UPLOAD_PRESET="${{ secrets.VITE_CLOUDINARY_UPLOAD_PRESET }}" \
+            -t $ECR_REGISTRY/stb-frontend:$IMAGE_TAG \
+            -t $ECR_REGISTRY/stb-frontend:latest \
+            ./frontend_web
+          docker push $ECR_REGISTRY/stb-frontend:$IMAGE_TAG
+          docker push $ECR_REGISTRY/stb-frontend:latest
+
+      - name: Deploy to AWS EC2 via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/stb
+            git pull origin main
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ steps.login-ecr.outputs.registry }}
+            export ECR_REGISTRY=${{ steps.login-ecr.outputs.registry }}
+            export IMAGE_TAG=${{ github.sha }}
+            docker compose -f docker-compose.prod.yml pull backend frontend
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+            sleep 5
+            curl -fsS http://127.0.0.1/api/ping || docker exec stb_backend wget -qO- http://127.0.0.1:8000/api/ping
+            docker image prune -f

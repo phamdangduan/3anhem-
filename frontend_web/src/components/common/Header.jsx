@@ -28,24 +28,24 @@ const Header = ({ onLoginClick }) => {
         <header className="fixed top-0 left-0 right-0 z-[100] bg-white/70 backdrop-blur-lg border-b border-white/20 shadow-sm transition-all duration-300">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
                 {/* Logo */}
-                <Link to="/" className="flex items-center space-x-2">
-                    <div className="text-2xl font-black tracking-tight text-sky-900">
+                <Link to="/" className="flex items-center space-x-2 shrink-0 whitespace-nowrap">
+                    <div className="text-xl lg:text-2xl font-black tracking-tight text-sky-900">
                         Social Travel Booking
                     </div>
                 </Link>
 
                 {/* Navigation */}
-                <nav className="hidden md:flex space-x-8">
+                <nav className="hidden md:flex items-center space-x-4 lg:space-x-8 whitespace-nowrap">
                     {[
                         { text: 'TRANG CHỦ', path: '/' },
                         { text: 'HOẠT ĐỘNG', path: '/search?type=tour' },
-                        { text: 'LƯU TRÚ', path: '/search?type=accommodation' },
+                        { text: 'LƯU TRÚ', path: '/search?type=hotel' },
                         { text: 'CỘNG ĐỒNG', path: '/newsfeed' }
                     ].map((item) => (
                         <Link
                             key={item.text}
                             to={item.path}
-                            className={`text-sm font-semibold transition-colors text-gray-500 hover:text-sky-900`}
+                            className={`text-sm font-semibold whitespace-nowrap transition-colors text-gray-500 hover:text-sky-900`}
                         >
                             {item.text}
                         </Link>

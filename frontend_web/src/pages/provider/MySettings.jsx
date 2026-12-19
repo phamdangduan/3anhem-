@@ -85,7 +85,7 @@ const MySettings = () => {
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
-                        <h2 className="text-2xl font-black text-slate-900 tracking-tight">Cài đặt của hàng</h2>
+                        <h2 className="text-2xl font-black text-slate-900 tracking-tight">Cài đặt cửa hàng</h2>
                         <p className="text-gray-500 text-sm mt-1 font-medium">Quản lý định danh và thông tin kinh doanh của bạn.</p>
                     </div>
                     <button onClick={() => fetchSettings(true)}

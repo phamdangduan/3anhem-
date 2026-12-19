@@ -5,9 +5,17 @@ import SettingsSkeleton from '../../components/common/SettingsSkeleton';
 import { useNotification } from '../../contexts/NotificationContext';
 import HolidayManagement from './HolidayManagement';
 
+const DEFAULT_SETTINGS = {
+    commission_rate: '5',
+    affiliate_rate: '3',
+    escrow_release_after_hours: '24',
+    ai_moderation_threshold: '0.85',
+    ad_min_budget: '100000',
+};
+
 const SettingManagement = () => {
     const [activeTab, setActiveTab] = useState('general');
-    const [settings, setSettings] = useState({});
+    const [settings, setSettings] = useState(DEFAULT_SETTINGS);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const toast = useNotification();
@@ -21,9 +29,11 @@ const SettingManagement = () => {
         try {
             const response = await adminApi.getSettings();
             if (response.success) {
-                const settingsObj = {};
-                response.data.forEach(s => {
-                    settingsObj[s.key] = s.value;
+                const settingsObj = { ...DEFAULT_SETTINGS };
+                (response.data || []).forEach(s => {
+                    if (s.value !== undefined && s.value !== null && s.value !== '') {
+                        settingsObj[s.key] = s.value;
+                    }
                 });
                 setSettings(settingsObj);
             }
@@ -172,7 +182,7 @@ const SettingManagement = () => {
                                     <div className="flex items-center justify-between px-1">
                                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Ngưỡng tin cậy (Confidence Threshold)</label>
                                         <div className="bg-sky-500/20 text-sky-400 px-3 py-1 rounded-lg text-xs font-black border border-sky-500/30">
-                                            {settings.ai_moderation_threshold || 0}
+                                            {settings.ai_moderation_threshold ?? 0.85}
                                         </div>
                                     </div>
                                     <input
@@ -240,6 +250,7 @@ const SettingManagement = () => {
                             className="flex items-center gap-2 px-10 py-3.5 bg-sky-500 text-white rounded-2xl text-xs font-black shadow-xl shadow-sky-500/25 hover:bg-sky-600 active:scale-95 transition-all disabled:opacity-50"
                         >
                             {submitting ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
+                            <span>Lưu cấu hình</span>
                         </button>
                     </div>
                 </div>

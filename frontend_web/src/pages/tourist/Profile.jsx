@@ -5,6 +5,7 @@ import Button from '../../components/common/Button';
 import { useAuth } from '../../contexts/AuthContext';
 import authApi from '../../api/authApi';
 import bookingApi from '../../api/bookingApi';
+import axiosClient from '../../api/axios';
 import { Ticket, Gift, Calendar } from 'lucide-react';
 
 const Profile = () => {
@@ -14,6 +15,7 @@ const Profile = () => {
     const [isSaving, setIsSaving] = useState(false);
     const [myCoupons, setMyCoupons] = useState([]);
     const [loadingCoupons, setLoadingCoupons] = useState(false);
+    const [wallet, setWallet] = useState({ balance: 0, locked_balance: 0, escrow_balance: 0 });
     
     // States matching 'users' table schema
     const [formData, setFormData] = useState({
@@ -31,6 +33,19 @@ const Profile = () => {
                 phone: currentUser.phone || '',
                 email: currentUser.email || ''
             });
+
+            // Fetch wallet balance
+            axiosClient.get('/wallet/balance')
+                .then(res => {
+                    if (res?.success && res?.data) {
+                        setWallet({
+                            balance: Number(res.data.balance ?? 0),
+                            locked_balance: Number(res.data.locked_balance ?? 0),
+                            escrow_balance: Number(res.data.escrow_balance ?? 0),
+                        });
+                    }
+                })
+                .catch(err => console.error('Lỗi tải số dư ví:', err));
 
             // Fetch coupons
             setLoadingCoupons(true);
@@ -155,12 +170,16 @@ const Profile = () => {
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8 flex items-center justify-between">
                 <div>
                     <h3 className="text-slate-500 text-sm font-medium">Số dư khả dụng (VND)</h3>
-                    <p className="text-3xl font-bold text-sky-600 mt-1">0 <span className="text-lg">đ</span></p>
-                    <p className="text-xs text-slate-400 mt-1">Số dư bị khóa: 0 đ</p>
+                    <p className="text-3xl font-bold text-sky-600 mt-1">
+                        {new Intl.NumberFormat('vi-VN').format(wallet.balance)} <span className="text-lg">đ</span>
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                        Số dư bị khóa: {new Intl.NumberFormat('vi-VN').format(wallet.locked_balance)} đ
+                    </p>
                 </div>
                 <div className="space-x-3">
-                    <Button variant="outline">Lịch sử giao dịch</Button>
-                    <Button variant="primary">Nạp tiền vào ví</Button>
+                    <Button variant="outline" onClick={() => navigate('/my-bookings')}>Lịch sử giao dịch</Button>
+                    <Button variant="primary" onClick={() => navigate('/search')}>Đặt dịch vụ ngay</Button>
                 </div>
             </div>
             

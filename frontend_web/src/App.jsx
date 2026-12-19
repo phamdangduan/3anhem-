@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { WishlistProvider } from './contexts/WishlistContext';
 import { NotificationProvider } from './contexts/NotificationContext';
@@ -79,6 +79,7 @@ function App() {
                   {/* Các route yêu cầu đăng nhập đối với Tourist */}
                   <Route element={<ProtectedRoute allowedRoles={['tourist', 'provider']} />}>
                     <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/wallet" element={<Navigate to="/profile" replace />} />
                     <Route path="/my-bookings" element={<MyBookingsPage />} />
                     <Route path="/booking-detail/:bookingCode" element={<BookingDetailPage />} />
                     <Route path="/cart" element={<CartPage />} />

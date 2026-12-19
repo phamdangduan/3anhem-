@@ -43,6 +43,8 @@ backend_nest/.env.*
 !backend_nest/.env.example
 !backend_nest/.env.staging.example
 backend_nest/firebase-service-account.json
+secrets/
+graphify-out/
 
 # ── Database Backups (Không commit file dump lên Git) ──────
 backups/

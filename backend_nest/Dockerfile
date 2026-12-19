@@ -10,4 +10,4 @@ RUN npm run build
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "node dist/seed/seed-demo.js && npm run start:prod"]
+CMD ["sh", "-c", "if [ \"$AUTO_SEED\" = \"true\" ]; then node dist/seed/seed-demo.js; fi && npm run start:prod"]

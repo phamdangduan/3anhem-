@@ -71,8 +71,10 @@ const SearchPage = () => {
     // Sync state with URL parameters when component mounts or URL changes
     useEffect(() => {
         const typeParam = searchParams.get('type');
-        if (typeParam && ['tour', 'hotel'].includes(typeParam)) {
-            setSelectedType(typeParam);
+        if (typeParam === 'accommodation' || typeParam === 'hotel') {
+            setSelectedType('hotel');
+        } else if (typeParam === 'tour') {
+            setSelectedType('tour');
         } else {
             setSelectedType('all');
         }
@@ -216,7 +218,9 @@ const SearchPage = () => {
                         Khám phá Việt Nam
                     </h1>
                     <p className="text-sky-200 text-sm">
-                        Hơn {MOCK_SERVICES.length} tours & chỗ ở đang chờ bạn
+                        {services.length > 0
+                            ? `${services.length} tours & chỗ ở đang chờ bạn khám phá`
+                            : 'Tìm kiếm tours & chỗ ở phù hợp nhất cho chuyến đi của bạn'}
                     </p>
                 </div>
 
@@ -428,23 +432,16 @@ const SearchPage = () => {
                     </div>
                 )}
 
-                {/* Pagination */}
-                {filteredServices.length > 0 && (
+                {/* Pagination — only shown when results exceed one page */}
+                {filteredServices.length > 12 && (
                     <div className="flex justify-center mt-10">
                         <div className="flex items-center gap-2">
-                            <button className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-400 hover:border-sky-300 hover:text-sky-600 cursor-pointer bg-white">
-                                ‹
-                            </button>
-                            {[1, 2, 3].map((n) => (
+                            {Array.from({ length: Math.ceil(filteredServices.length / 12) }, (_, idx) => idx + 1).map((n) => (
                                 <button key={n}
                                     className={`w-9 h-9 rounded-lg font-semibold text-sm transition-all cursor-pointer ${n === 1 ? 'bg-sky-600 text-white' : 'bg-white text-slate-600 border border-gray-200 hover:border-sky-300'}`}>
                                     {n}
                                 </button>
                             ))}
-                            <span className="text-gray-400 text-sm px-1">...</span>
-                            <button className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-slate-600 hover:border-sky-300 cursor-pointer bg-white">
-                                ›
-                            </button>
                         </div>
                     </div>
                 )}

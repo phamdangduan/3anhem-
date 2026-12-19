@@ -95,12 +95,20 @@ export class GeminiService {
 
       if (tools && tools.length > 0) {
         payload.tools = [{ functionDeclarations: tools }];
-        payload.generationConfig = {
-          thinkingConfig: { thinkingBudget: 0 },
-        };
+        if (!model.toLowerCase().includes('flash-lite')) {
+          payload.generationConfig = {
+            thinkingConfig: { thinkingBudget: 0 },
+          };
+        }
       }
 
-      const response = await this.httpClient.postJson(url, payload, AbortSignal.timeout(45_000));
+      let response = await this.httpClient.postJson(url, payload, AbortSignal.timeout(45_000));
+
+      if (!response.ok && response.status === 400 && payload.generationConfig?.thinkingConfig) {
+        const retryPayload = { ...payload };
+        delete retryPayload.generationConfig;
+        response = await this.httpClient.postJson(url, retryPayload, AbortSignal.timeout(45_000));
+      }
 
       if (!response.ok) {
         this.logger.error(`Gemini API Error status=${response.status}`);

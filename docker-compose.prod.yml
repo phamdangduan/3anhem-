@@ -1,0 +1,169 @@
+services:
+  # ── Caddy Reverse Proxy (Auto HTTPS Let's Encrypt) ─────────
+  caddy:
+    image: caddy:2-alpine
+    container_name: stb_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+      soketi:
+        condition: service_started
+    networks:
+      - stb_network
+
+  # ── MongoDB 8 Replica Set (Internal Network Only) ──────────
+  mongo:
+    image: mongo:8
+    container_name: stb_mongo
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - stb_network
+
+  mongo-init:
+    image: mongo:8
+    container_name: stb_mongo_init
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mongosh --host mongo:27017 --quiet --eval "
+          try {
+            var s = rs.status();
+            if (s.ok === 1) { print('Replica set rs0 already initialized'); quit(0); }
+          } catch (e) {}
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] });
+          print('Replica set rs0 initiated successfully');
+        "
+    networks:
+      - stb_network
+
+  # ── Redis 7 (Internal Network Only) ────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: stb_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - stb_network
+
+  # ── Soketi WebSocket Server (Internal, proxied by Caddy /app/*) ──
+  soketi:
+    image: quay.io/soketi/soketi:1.6-16-alpine
+    container_name: stb_soketi
+    restart: unless-stopped
+    environment:
+      SOKETI_DEBUG: "0"
+      SOKETI_DEFAULT_APP_ID: stb_app
+      SOKETI_DEFAULT_APP_KEY: stb_app_key
+      SOKETI_DEFAULT_APP_SECRET: stb_app_secret
+      SOKETI_PORT: "8080"
+    networks:
+      - stb_network
+
+  # ── NestJS Backend (REST API & Outbox Relay Worker) ────────
+  backend:
+    image: ${ECR_REGISTRY:-local}/stb-backend:${IMAGE_TAG:-latest}
+    build:
+      context: ./backend_nest
+      dockerfile: Dockerfile
+    container_name: stb_backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      soketi:
+        condition: service_started
+    env_file:
+      - ./secrets/.env.prod
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      MONGODB_URI: mongodb://mongo:27017/social_travel_booking_nest?replicaSet=rs0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FIREBASE_CREDENTIALS_PATH: /app/firebase-service-account.json
+      BROADCAST_APP_ID: stb_app
+      BROADCAST_APP_KEY: stb_app_key
+      BROADCAST_APP_SECRET: stb_app_secret
+      BROADCAST_HOST: soketi
+      BROADCAST_PORT: 8080
+      BROADCAST_SCHEME: http
+    volumes:
+      - ./secrets/firebase-service-account.json:/app/firebase-service-account.json:ro
+      - backend_uploads:/app/storage
+      - ./backend_nest/public:/app/public:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/api/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+    networks:
+      - stb_network
+
+  # ── React Frontend (Vite Build + Nginx) ────────────────────
+  frontend:
+    image: ${ECR_REGISTRY:-local}/stb-frontend:${IMAGE_TAG:-latest}
+    build:
+      context: ./frontend_web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-https://socialtravelbooking.click/api}
+        VITE_REVERB_APP_KEY: ${VITE_REVERB_APP_KEY:-stb_app_key}
+        VITE_REVERB_HOST: ${VITE_REVERB_HOST:-socialtravelbooking.click}
+        VITE_REVERB_PORT: ${VITE_REVERB_PORT:-443}
+        VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-https}
+        VITE_CLOUDINARY_CLOUD_NAME: ${VITE_CLOUDINARY_CLOUD_NAME:-}
+        VITE_CLOUDINARY_UPLOAD_PRESET: ${VITE_CLOUDINARY_UPLOAD_PRESET:-}
+    container_name: stb_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - stb_network
+
+networks:
+  stb_network:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  backend_uploads:

@@ -1,10 +1,21 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNotification } from '../../contexts/NotificationContext';
 
 const SocialRoute = () => {
     const { currentUser, socialActive, loading } = useAuth();
+    const toast = useNotification();
     const location = useLocation();
+    const notifiedRef = useRef(false);
+
+    useEffect(() => {
+        if (!loading && !currentUser && !notifiedRef.current) {
+            notifiedRef.current = true;
+            toast?.info?.('Vui lòng đăng nhập để truy cập Cộng đồng');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loading, currentUser]);
 
     if (loading) {
         return (
