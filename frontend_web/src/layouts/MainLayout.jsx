@@ -5,7 +5,7 @@ import Footer from '../components/common/Footer';
 import LoginModal from '../components/common/LoginModal';
 import RegisterModal from '../components/common/RegisterModal';
 import { useAuth } from '../contexts/AuthContext';
-import { Sparkles } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 
 const MainLayout = () => {
     const [activeModal, setActiveModal] = useState(null);
@@ -26,18 +26,18 @@ const MainLayout = () => {
 
             <Footer />
 
-            {/* Floating Gemini AI Chat Button — chỉ hiện khi đã đăng nhập */}
+            {/* Floating Support Chat Button — chỉ hiện khi đã đăng nhập */}
             {currentUser && (
                 <button
                     type="button"
                     onClick={() => navigate('/messages?userId=00000000-0000-0000-0000-000000000000&name=Trợ lý ảo Gemini')}
-                    aria-label="Chat với Trợ lý ảo Gemini AI"
-                    title="Chat với Trợ lý ảo Gemini AI"
-                    className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[90] group flex items-center gap-2 px-4 py-3 min-h-[48px] rounded-full shadow-xl text-white font-bold text-sm transition-all duration-300 hover:scale-105 bg-gradient-to-r from-[#0EA5E9] to-[#0C4A6E] ring-2 ring-white/40 hover:shadow-sky-500/30"
+                    aria-label="Hỗ trợ trực tuyến"
+                    title="Hỗ trợ trực tuyến"
+                    className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 px-4 h-11 rounded-full shadow-lg text-white font-semibold text-sm transition-colors duration-200 bg-[#0C4A6E] hover:bg-[#0284C7] border border-white/20"
                 >
-                    <Sparkles size={18} className="text-amber-300 shrink-0" />
+                    <MessageCircle size={18} className="shrink-0" />
                     <span className="hidden sm:inline whitespace-nowrap">
-                        Trợ lý AI
+                        Hỗ trợ
                     </span>
                 </button>
             )}

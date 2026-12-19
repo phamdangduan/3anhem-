@@ -165,19 +165,19 @@ const Profile = () => {
                 </div>
             </div>
 
-            {/* Wallet Section (Based on schema) */}
-            <h2 className="text-xl font-bold text-slate-800 mt-10 mb-4">Ví điện tử của bạn</h2>
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8 flex items-center justify-between">
+            {/* Wallet Section */}
+            <h2 className="text-xl font-bold text-slate-900 mt-10 mb-4">Ví điện tử của bạn</h2>
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div>
                     <h3 className="text-slate-500 text-sm font-medium">Số dư khả dụng (VND)</h3>
-                    <p className="text-3xl font-bold text-sky-600 mt-1">
+                    <p className="text-2xl sm:text-3xl font-extrabold text-[#0C4A6E] mt-1 tabular-nums">
                         {new Intl.NumberFormat('vi-VN').format(wallet.balance)} <span className="text-lg">đ</span>
                     </p>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 mt-1 tabular-nums">
                         Số dư bị khóa: {new Intl.NumberFormat('vi-VN').format(wallet.locked_balance)} đ
                     </p>
                 </div>
-                <div className="space-x-3">
+                <div className="flex flex-wrap gap-2.5">
                     <Button variant="outline" onClick={() => navigate('/my-bookings')}>Lịch sử giao dịch</Button>
                     <Button variant="primary" onClick={() => navigate('/search')}>Đặt dịch vụ ngay</Button>
                 </div>

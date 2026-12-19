@@ -4,7 +4,7 @@ const BrandLogo = ({ variant = 'light', className = 'h-11 w-auto', showTagline =
     if (variant === 'icon') {
         return (
             <img
-                src="/images/logo-icon.png"
+                src="/brand/logo-icon.png"
                 alt="TravelBook"
                 className={`object-contain select-none ${className}`}
             />
@@ -15,7 +15,7 @@ const BrandLogo = ({ variant = 'light', className = 'h-11 w-auto', showTagline =
         return (
             <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
                 <img
-                    src="/images/logo-icon.png"
+                    src="/brand/logo-icon.png"
                     alt="TravelBook"
                     className="h-11 w-11 object-contain shrink-0"
                 />
@@ -36,7 +36,7 @@ const BrandLogo = ({ variant = 'light', className = 'h-11 w-auto', showTagline =
 
     return (
         <img
-            src="/images/logo.png"
+            src="/brand/logo.png"
             alt="TravelBook - Book Your Dream Trip"
             className={`object-contain select-none ${className}`}
         />

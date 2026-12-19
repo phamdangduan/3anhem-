@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import behaviorApi from '../../api/behaviorApi';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowRight, MapPin, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, MapPin, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const RecommendedServices = () => {
     const { currentUser } = useAuth();
@@ -56,21 +56,16 @@ const RecommendedServices = () => {
     return (
         <section className="py-10 sm:py-14 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="relative rounded-3xl sm:rounded-[32px] bg-gradient-to-br from-[#F0F9FF] via-white to-orange-50/60 border border-sky-100 shadow-lg shadow-sky-950/5 p-5 sm:p-8 lg:p-12 overflow-hidden">
-                    <div className="absolute -top-10 -right-10 opacity-[0.06] pointer-events-none">
-                        <Sparkles size={200} className="text-[#0EA5E9]" />
-                    </div>
-
+                <div className="relative rounded-2xl sm:rounded-3xl bg-slate-50 border border-slate-200/80 p-5 sm:p-8 lg:p-10 overflow-hidden">
                     <div className="relative z-10">
-                        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 sm:mb-9">
+                        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
                             <div>
-                                <div className="inline-flex items-center gap-2 bg-[#0C4A6E] text-white px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
-                                    <Sparkles size={14} className="text-amber-300" />
-                                    <span>Gợi ý dành riêng cho bạn</span>
-                                </div>
-                                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 leading-tight">
+                                <p className="text-xs font-bold uppercase text-[#0284C7] mb-2">
+                                    Gợi ý cho bạn
+                                </p>
+                                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight text-balance">
                                     Có thể bạn đang quan tâm{' '}
-                                    <span className="text-[#0EA5E9]">tại {location_name}</span>
+                                    <span className="text-[#0284C7]">tại {location_name}</span>
                                 </h2>
                             </div>
 

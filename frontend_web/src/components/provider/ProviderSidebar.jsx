@@ -42,7 +42,7 @@ const ProviderSidebar = ({ isOpen = false, onClose }) => {
             <div className="p-5 border-b border-white/10 flex items-center justify-between gap-2">
                 <Link to="/" className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center p-1 shadow-lg shrink-0">
-                        <img src="/images/logo-icon.png" alt="TravelBook" className="w-full h-full object-contain" />
+                        <img src="/brand/logo-icon.png" alt="TravelBook" className="w-full h-full object-contain" />
                     </div>
                     <div className="min-w-0">
                         <h1 className="text-lg font-black tracking-tight leading-none truncate">

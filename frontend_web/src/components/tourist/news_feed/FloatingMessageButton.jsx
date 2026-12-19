@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
-import { MessageCircle, Send, X, Search, User, MessageSquare, Sparkles } from 'lucide-react';
+import { MessageCircle, Send, X, Search, User, MessageSquare } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MOCK_USERS } from '../../../pages/tourist/news_feed/mockData';
 
 const FloatingMessageButton = () => {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
-    
-    // Mock danh sách người theo dõi (Followers)
-    // Trong thực tế sẽ lấy từ API
-    const followers = MOCK_USERS.slice(0, 0); // Giả sử chưa có ai theo dõi
+
+    const followers = MOCK_USERS.slice(0, 0);
 
     const handleStartSearch = () => {
         setIsOpen(false);
@@ -20,97 +18,101 @@ const FloatingMessageButton = () => {
         <>
             {/* Chat Window Popup */}
             {isOpen && (
-                <div className="fixed bottom-24 right-8 w-full max-w-[380px] h-[550px] bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-gray-100 flex flex-col overflow-hidden z-[60] animate-in slide-in-from-bottom-5 duration-300">
+                <div className="fixed bottom-36 md:bottom-24 right-4 md:right-6 w-[calc(100vw-2rem)] sm:w-[360px] h-[480px] sm:h-[520px] bg-white rounded-3xl shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden z-50">
                     {/* Header */}
-                    <div className="p-6 bg-white border-b border-gray-100 flex items-center justify-between">
+                    <div className="p-5 bg-white border-b border-slate-100 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-[#00AEEF] rounded-full flex items-center justify-center text-white">
-                                <MessageSquare size={20} />
+                            <div className="size-10 bg-[#0C4A6E] rounded-full flex items-center justify-center text-white">
+                                <MessageSquare size={18} />
                             </div>
                             <div>
-                                <h3 className="font-bold text-slate-800">Tin nhắn</h3>
+                                <h3 className="font-bold text-slate-900 text-sm">Tin nhắn</h3>
                                 <div className="flex items-center gap-1.5">
-                                    <div className="w-2 h-2 bg-green-500 rounded-full" />
-                                    <span className="text-[11px] text-gray-500 font-medium">Đang hoạt động</span>
+                                    <span className="size-2 bg-emerald-500 rounded-full" />
+                                    <span className="text-xs text-slate-500 font-medium">Đang hoạt động</span>
                                 </div>
                             </div>
                         </div>
-                        <button 
+                        <button
+                            type="button"
+                            aria-label="Đóng hộp thoại tin nhắn"
                             onClick={() => setIsOpen(false)}
-                            className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-400 transition-colors cursor-pointer"
+                            className="size-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 transition-colors"
                         >
-                            <X size={20} />
+                            <X size={18} />
                         </button>
                     </div>
 
                     {/* Chat Content */}
                     <div className="flex-1 overflow-y-auto p-4 no-scrollbar">
-                        {/* Gemini AI Shortcut */}
-                        <button 
+                        {/* Support Chat Shortcut */}
+                        <button
+                            type="button"
                             onClick={() => {
                                 setIsOpen(false);
                                 navigate('/messages?userId=00000000-0000-0000-0000-000000000000&name=Trợ lý ảo Gemini');
                             }}
-                            className="w-full flex items-center gap-3 p-3 mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-indigo-100 rounded-2xl hover:from-blue-100 hover:to-indigo-100 transition-all cursor-pointer group shadow-sm text-left"
+                            className="w-full flex items-center gap-3 p-3 mb-4 bg-sky-50 border border-sky-200/80 rounded-2xl hover:bg-sky-100/70 transition-colors text-left"
                         >
-                            <div className="w-11 h-11 bg-gradient-to-tr from-blue-600 via-indigo-500 to-purple-500 rounded-full flex items-center justify-center text-white shrink-0 shadow-md">
-                                <Sparkles size={20} className="animate-pulse" />
+                            <div className="size-10 bg-[#0C4A6E] rounded-full flex items-center justify-center text-white shrink-0">
+                                <MessageCircle size={18} />
                             </div>
-                            <div className="flex-1 text-left min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                    <p className="font-bold text-slate-800 text-sm">Trợ lý ảo Gemini AI</p>
-                                    <span className="px-1.5 py-0.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded text-[8px] font-bold tracking-wider uppercase">AI</span>
-                                </div>
-                                <p className="text-[11px] text-gray-500 truncate font-medium">Hỏi lịch trình, tìm kiếm phòng & kiểm tra đơn đặt phòng</p>
+                            <div className="flex-1 min-w-0">
+                                <p className="font-bold text-slate-900 text-sm">Hỗ trợ đặt chỗ trực tuyến</p>
+                                <p className="text-xs text-slate-600 truncate">Hỏi lịch trình, tìm phòng &amp; kiểm tra đơn đặt</p>
                             </div>
                         </button>
+
                         {followers.length > 0 ? (
                             <div className="space-y-2">
-                                <p className="text-[12px] font-bold text-gray-400 uppercase tracking-wider ml-2 mb-3">Người theo dõi</p>
+                                <p className="text-xs font-bold text-slate-400 uppercase ml-2 mb-3">Người theo dõi</p>
                                 {followers.map(user => (
-                                    <button 
+                                    <button
+                                        type="button"
                                         key={user.id}
-                                        className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-sky-50 transition-all cursor-pointer group"
+                                        className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-sky-50 transition-colors"
                                     >
                                         <div className="relative">
-                                            <img src={user.avatar} className="w-12 h-12 rounded-full object-cover border border-gray-100" alt="" />
-                                            <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
+                                            <img src={user.avatar} className="size-11 rounded-full object-cover border border-slate-100" alt="" />
+                                            <span className="absolute bottom-0 right-0 size-3 bg-emerald-500 border-2 border-white rounded-full" />
                                         </div>
                                         <div className="flex-1 text-left">
-                                            <p className="font-bold text-slate-800 text-sm">{user.name}</p>
-                                            <p className="text-xs text-gray-500 truncate">Nhấn để bắt đầu trò chuyện</p>
+                                            <p className="font-bold text-slate-900 text-sm">{user.name}</p>
+                                            <p className="text-xs text-slate-500 truncate">Nhấn để bắt đầu trò chuyện</p>
                                         </div>
                                     </button>
                                 ))}
                             </div>
                         ) : (
-                            <div className="h-full flex flex-col items-center justify-center text-center px-6">
-                                <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6">
-                                    <User size={32} className="text-gray-300" />
+                            <div className="py-10 flex flex-col items-center justify-center text-center px-4">
+                                <div className="size-14 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                                    <User size={24} className="text-slate-400" />
                                 </div>
-                                <h4 className="font-bold text-slate-800 mb-2">Chưa có cuộc hội thoại nào</h4>
-                                <p className="text-gray-500 text-sm leading-relaxed mb-8 font-medium">
-                                    Bắt đầu theo dõi ai đó để tiếp tục trò chuyện cùng cộng đồng Social Travel
+                                <h4 className="font-bold text-slate-900 mb-1.5 text-sm">Chưa có cuộc hội thoại nào</h4>
+                                <p className="text-slate-500 text-xs leading-relaxed mb-6 text-pretty">
+                                    Bắt đầu theo dõi bạn bè để trò chuyện cùng cộng đồng TravelBook.
                                 </p>
-                                <button 
+                                <button
+                                    type="button"
                                     onClick={handleStartSearch}
-                                    className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all active:scale-95 cursor-pointer shadow-lg shadow-gray-200"
+                                    className="w-full h-10 bg-[#0C4A6E] text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#0284C7] transition-colors"
                                 >
-                                    <Search size={18} />
-                                    Bắt đầu ngay
+                                    <Search size={16} />
+                                    <span>Tìm kiếm bạn bè</span>
                                 </button>
                             </div>
                         )}
                     </div>
 
                     {/* Footer / Search Bar */}
-                    <div className="p-4 bg-gray-50 border-t border-gray-100">
+                    <div className="p-3.5 bg-slate-50 border-t border-slate-100">
                         <div className="relative">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                            <input 
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                            <input
                                 type="text"
+                                aria-label="Tìm kiếm bạn bè"
                                 placeholder="Tìm kiếm bạn bè..."
-                                className="w-full pl-10 pr-4 py-3 bg-white border border-gray-100 rounded-xl text-sm focus:ring-2 focus:ring-[#00AEEF] outline-none transition-all"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0EA5E9] outline-none"
                             />
                         </div>
                     </div>
@@ -118,12 +120,16 @@ const FloatingMessageButton = () => {
             )}
 
             {/* Floating Toggle Button */}
-            <button 
+            <button
+                type="button"
+                aria-label={isOpen ? 'Đóng tin nhắn' : 'Mở tin nhắn'}
                 onClick={() => setIsOpen(!isOpen)}
-                className={`fixed bottom-8 right-8 px-6 h-14 ${isOpen ? 'bg-slate-800 shadow-xl' : 'bg-[#00AEEF] shadow-[0_8px_30px_rgba(14,165,233,0.3)]'} text-white rounded-full flex items-center justify-center gap-2 hover:scale-105 transition-all z-[40] group cursor-pointer`}
+                className={`fixed bottom-20 md:bottom-6 right-4 md:right-6 px-4 h-11 ${
+                    isOpen ? 'bg-slate-800' : 'bg-[#0C4A6E] hover:bg-[#0284C7]'
+                } text-white rounded-full shadow-lg flex items-center justify-center gap-2 transition-colors z-40`}
             >
-                {isOpen ? <X size={22} className="animate-in spin-in-90 duration-300" /> : <Send size={22} className="rotate-[-15deg] group-hover:rotate-0 transition-transform" />}
-                <span className="font-bold text-[15px]">{isOpen ? 'Đóng' : 'Tin nhắn'}</span>
+                {isOpen ? <X size={18} /> : <Send size={17} />}
+                <span className="font-semibold text-sm">{isOpen ? 'Đóng' : 'Tin nhắn'}</span>
             </button>
         </>
     );

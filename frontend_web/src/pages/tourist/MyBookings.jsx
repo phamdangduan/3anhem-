@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../components/common/Button';
 import bookingApi from '../../api/bookingApi';
-import { Loader2, Calendar, CreditCard, ExternalLink, AlertCircle, MessageSquare, BedDouble, MapPin, Undo2, LogOut, Sparkles, CheckCircle, Banknote } from 'lucide-react';
+import { Loader2, Calendar, CreditCard, ExternalLink, AlertCircle, MessageSquare, BedDouble, MapPin, Undo2, LogOut, ArrowUpRight, CheckCircle, Banknote } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import echo from '../../utils/echo';
 
@@ -245,12 +245,13 @@ const MyBookings = () => {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 pt-28 pb-12 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-dvh bg-slate-50 pt-24 sm:pt-28 pb-14 px-4 sm:px-6 lg:px-8">
             <div className="max-w-5xl mx-auto">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
                     <div>
-                        <h1 className="text-3xl font-black text-slate-800">Chuyến đi của tôi</h1>
-                        <p className="text-slate-500 text-sm mt-1">Quản lý lịch sử và trạng thái các dịch vụ đã đặt</p>
+                        <p className="text-xs font-bold uppercase text-[#0284C7] mb-1">Quản lý đặt chỗ</p>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 text-balance">Chuyến đi của tôi</h1>
+                        <p className="text-slate-500 text-sm mt-1 text-pretty">Theo dõi lịch sử và trạng thái các dịch vụ bạn đã đặt</p>
                     </div>
                     <Button variant="primary" size="sm" onClick={() => navigate('/search')}>Đặt chuyến đi mới</Button>
                 </div>
@@ -372,7 +373,7 @@ const MyBookings = () => {
                                                 variant="primary"
                                                 size="sm"
                                                 onClick={() => navigate(`/checkout/${booking.id}`)}
-                                                className="bg-amber-500 hover:bg-amber-600 border-amber-500 gap-1 flex items-center animate-pulse"
+                                                className="bg-amber-500 hover:bg-amber-600 border-amber-500 gap-1 flex items-center"
                                             >
                                                 <Banknote size={14} /> Thanh toán 70% còn lại
                                             </Button>
@@ -383,9 +384,9 @@ const MyBookings = () => {
                                                 variant="outline"
                                                 size="sm"
                                                 onClick={() => navigate(`/my-bookings/${booking.id}/upgrade`)}
-                                                className="text-amber-600 border-amber-200 bg-amber-50 hover:bg-amber-100 hover:border-amber-300 gap-1 flex items-center font-black animate-pulse"
+                                                className="text-[#0C4A6E] border-sky-200 bg-sky-50 hover:bg-sky-100 hover:border-sky-300 gap-1 flex items-center font-bold"
                                             >
-                                                Nâng cấp dịch vụ <Sparkles size={14} />
+                                                Nâng cấp dịch vụ <ArrowUpRight size={14} />
                                             </Button>
                                         )}
 

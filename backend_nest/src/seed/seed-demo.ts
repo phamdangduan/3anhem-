@@ -73,7 +73,7 @@ async function seedDemoData(): Promise<void> {
       },
       {
         id: '01a19140-0000-4000-8000-000000000001',
-        firebase_uid: null,
+        firebase_uid: 'NR3BCTYaTTbgY0Gy6qU4RJ9GzR43',
         email: 'admin@gmail.com',
         display_name: 'Admin',
         avatar_url: null,
@@ -84,7 +84,7 @@ async function seedDemoData(): Promise<void> {
       },
       {
         id: '01a19140-0000-4000-8000-000000000002',
-        firebase_uid: null,
+        firebase_uid: 'L8NcheiFgRZgHAOTAQ8RsarlNff2',
         email: 'tranhoangviet.provider@gmail.com',
         display_name: 'Hoàng Việt Provider',
         avatar_url: null,
@@ -95,7 +95,7 @@ async function seedDemoData(): Promise<void> {
       },
       {
         id: '01a19140-0000-4000-8000-000000000003',
-        firebase_uid: null,
+        firebase_uid: 'UOUTvDC6MRZEY4we9fVOh1if49B2',
         email: 'tranhoangviet@gmail.com',
         display_name: 'Hoàng Việt Tourist',
         avatar_url: null,
@@ -119,6 +119,13 @@ async function seedDemoData(): Promise<void> {
         },
         { upsert: true },
       );
+
+      if (u.firebase_uid && u.firebase_uid !== 'gemini-bot-system') {
+        await usersCol.updateOne(
+          { email: u.email, firebase_uid: null },
+          { $set: { firebase_uid: u.firebase_uid, updated_at: now } },
+        );
+      }
     }
 
     const adminUser = await usersCol.findOne({ email: 'admin@gmail.com' });

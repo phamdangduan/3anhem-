@@ -83,7 +83,7 @@ const Sidebar = ({ openCreateModal }) => {
                 aria-label="TravelBook"
                 className="hidden md:flex w-10 h-10 items-center justify-center rounded-xl hover:bg-slate-100 transition-colors"
             >
-                <img src="/images/logo-icon.png" alt="TravelBook" className="w-8 h-8 object-contain" />
+                <img src="/brand/logo-icon.png" alt="TravelBook" className="w-8 h-8 object-contain" />
             </Link>
         </nav>
     );

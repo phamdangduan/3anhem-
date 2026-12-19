@@ -210,41 +210,52 @@ const SearchPage = () => {
         minRating > 0;
 
     return (
-        <div className="min-h-screen bg-slate-50 selection:bg-sky-100 pt-20">
-            {/* Hero Search Bar */}
-            <div className="bg-gradient-to-r from-sky-800 via-sky-700 to-cyan-700 py-12 px-4">
-                <div className="max-w-3xl mx-auto text-center mb-6">
-                    <h1 className="text-3xl md:text-4xl font-black text-white mb-2">
+        <div className="min-h-dvh bg-slate-50 selection:bg-sky-100 pt-16 sm:pt-20">
+            {/* Clean Editorial Search Header */}
+            <div className="bg-[#0C4A6E] py-8 sm:py-12 px-4">
+                <div className="max-w-3xl mx-auto text-center mb-5 sm:mb-6">
+                    <h1 className="text-2xl sm:text-4xl font-extrabold text-white mb-2 text-balance">
                         Khám phá Việt Nam
                     </h1>
-                    <p className="text-sky-200 text-sm">
+                    <p className="text-sky-100/80 text-sm text-pretty">
                         {services.length > 0
-                            ? `${services.length} tours & chỗ ở đang chờ bạn khám phá`
-                            : 'Tìm kiếm tours & chỗ ở phù hợp nhất cho chuyến đi của bạn'}
+                            ? `${services.length} tour & chỗ ở đang sẵn sàng để đặt`
+                            : 'Tìm kiếm tour và chỗ ở phù hợp nhất cho chuyến đi của bạn'}
                     </p>
                 </div>
 
                 {/* Search bar */}
                 <div className="max-w-3xl mx-auto">
-                    <div className="bg-white rounded-2xl p-2 shadow-xl flex items-center gap-2">
-                        <div className="flex-1 flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-gray-50 transition-colors">
-                            <Search size={18} className="text-sky-600 shrink-0" />
+                    <div className="bg-white rounded-2xl p-2 shadow-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="flex-1 flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 sm:bg-transparent">
+                            <Search size={18} className="text-[#0284C7] shrink-0" />
                             <input
                                 type="text"
+                                aria-label="Tìm kiếm tour, khách sạn, địa điểm"
                                 placeholder="Tìm kiếm tour, khách sạn, địa điểm..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full outline-none text-sm text-slate-700 placeholder-gray-400"
+                                className="w-full bg-transparent outline-none text-base sm:text-sm text-slate-800 placeholder-slate-400"
                             />
                             {searchQuery && (
-                                <button onClick={() => setSearchQuery('')} className="text-gray-400 hover:text-gray-600">
+                                <button
+                                    type="button"
+                                    aria-label="Xóa từ khóa tìm kiếm"
+                                    onClick={() => setSearchQuery('')}
+                                    className="text-slate-400 hover:text-slate-600 p-1"
+                                >
                                     <X size={16} />
                                 </button>
                             )}
                         </div>
                         <button
+                            type="button"
                             onClick={() => setShowFilters(!showFilters)}
-                            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer ${showFilters ? 'bg-sky-600 text-white' : 'bg-gray-100 text-slate-600 hover:bg-sky-50'}`}
+                            className={`flex items-center justify-center gap-2 px-4 h-10 rounded-xl font-semibold text-sm transition-colors ${
+                                showFilters
+                                    ? 'bg-[#0284C7] text-white'
+                                    : 'bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-[#0C4A6E]'
+                            }`}
                         >
                             <SlidersHorizontal size={16} />
                             <span>Bộ lọc</span>
@@ -255,18 +266,22 @@ const SearchPage = () => {
 
             {/* Expanded Filters */}
             {showFilters && (
-                <div className="max-w-7xl mx-auto px-4 mt-4 animate-[slideDown_0.3s_ease-out]">
-                    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+                    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="font-bold text-slate-800">Bộ lọc nâng cao</h3>
+                            <h3 className="font-bold text-slate-900">Bộ lọc nâng cao</h3>
                             {hasActiveFilters && (
-                                <button onClick={clearFilters} className="text-xs text-red-500 font-semibold hover:underline cursor-pointer">
+                                <button
+                                    type="button"
+                                    onClick={clearFilters}
+                                    className="text-xs text-rose-600 font-semibold hover:underline"
+                                >
                                     Xóa tất cả
                                 </button>
                             )}
                         </div>
 
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                             {/* Location */}
                             <div className="relative">
                                 <label className="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">Địa điểm</label>
@@ -339,21 +354,29 @@ const SearchPage = () => {
             )}
 
             {/* Main Content */}
-            <div className="max-w-7xl mx-auto px-4 py-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
                 {/* Top bar */}
-                <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div className="flex flex-wrap items-center gap-3">
                         {/* Type tabs */}
-                        <div className="flex bg-white rounded-xl p-1 shadow-sm border border-gray-100">
+                        <div className="flex bg-white rounded-xl p-1 shadow-sm border border-slate-200/80">
                             {ALL_TYPES.map((t) => (
-                                <button key={t.value} onClick={() => handleTypeChange(t.value)}
-                                    className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${selectedType === t.value ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-500 hover:text-sky-600'}`}>
+                                <button
+                                    type="button"
+                                    key={t.value}
+                                    onClick={() => handleTypeChange(t.value)}
+                                    className={`px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                                        selectedType === t.value
+                                            ? 'bg-[#0C4A6E] text-white'
+                                            : 'text-slate-600 hover:text-[#0C4A6E]'
+                                    }`}
+                                >
                                     {t.label}
                                 </button>
                             ))}
                         </div>
 
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm font-medium text-slate-500 tabular-nums">
                             {filteredServices.length} kết quả
                         </span>
                     </div>

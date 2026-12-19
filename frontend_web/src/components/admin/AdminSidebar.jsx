@@ -47,7 +47,7 @@ const AdminSidebar = () => {
             <div className="p-6 border-b border-white/5">
                 <Link to="/" className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center p-1 shadow-lg">
-                        <img src="/images/logo-icon.png" alt="TravelBook" className="w-full h-full object-contain" />
+                        <img src="/brand/logo-icon.png" alt="TravelBook" className="w-full h-full object-contain" />
                     </div>
                     <div>
                         <h1 className="text-lg font-black tracking-tight leading-none">

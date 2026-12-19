@@ -5,6 +5,7 @@ import authApi from '../../api/authApi';
 import { Eye, EyeOff, X, User } from 'lucide-react';
 import { useNotification } from '../../contexts/NotificationContext';
 import { COLORS } from '../../utils/colors';
+import BrandLogo from './BrandLogo';
 import dnBg from '../../assets/images/dn_bg.jpg';
 import quynhonBg from '../../assets/images/quynhon_bg.jpg';
 import hueBg from '../../assets/images/hue_bg.jpg';
@@ -147,7 +148,7 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
         <div className="fixed inset-0 z-[999] flex items-center justify-center">
             <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
-            <div className="relative w-full max-w-[900px] max-h-[90vh] mx-4 bg-white rounded-3xl shadow-2xl overflow-hidden flex animate-[modalIn_0.3s_ease-out]">
+            <div className="relative w-full max-w-[900px] max-h-[90dvh] mx-4 bg-white rounded-3xl shadow-2xl overflow-hidden flex animate-[modalIn_0.2s_ease-out]">
                 {/* Left side - Slideshow */}
                 <div className="hidden lg:block lg:w-1/2 relative overflow-hidden">
                     {slides.map((slide, i) => (
@@ -175,15 +176,20 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
                 </div>
 
                 {/* Right side - Register Form */}
-                <div className="w-full lg:w-1/2 p-6 md:p-8 max-h-[90vh] overflow-y-auto">
-                    <button onClick={onClose} className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors cursor-pointer">
-                        <X size={16} />
+                <div className="w-full lg:w-1/2 p-6 md:p-8 max-h-[90dvh] overflow-y-auto relative">
+                    <button
+                        type="button"
+                        aria-label="Đóng hộp thoại đăng ký"
+                        onClick={onClose}
+                        className="absolute top-4 right-4 size-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors"
+                    >
+                        <X size={17} />
                     </button>
 
                     <div className="mb-6">
-                        <h3 className="text-xl font-bold text-slate-900">Tham gia cùng</h3>
-                         <h2 className="text-2xl font-black text-sky-900 mb-1">Social Travel Booking</h2>
-                        <p className="text-gray-400 text-sm">Tạo tài khoản để bắt đầu hành trình</p>
+                        <BrandLogo className="h-9 w-auto mb-3" />
+                        <h2 className="text-2xl font-extrabold text-slate-900 mb-1 text-balance">Tạo tài khoản mới</h2>
+                        <p className="text-slate-500 text-sm text-pretty">Bắt đầu hành trình khám phá cùng TravelBook</p>
                     </div>
 
                     {/* Role Selection Tabs */}
