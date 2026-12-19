@@ -130,7 +130,7 @@ const FollowerRecommend = () => {
                 <a href="#" className="hover:underline">Điều khoản</a>
                 <a href="#" className="hover:underline">Bảo mật</a>
             </div>
-            <p className="mt-4 text-[12px] text-gray-400 font-semibold px-2 uppercase tracking-tight">© 2026 Social Travel Booking</p>
+            <p className="mt-4 text-[12px] text-slate-400 font-semibold px-2 uppercase tracking-tight">© 2026 TravelBook</p>
         </div>
     );
 };

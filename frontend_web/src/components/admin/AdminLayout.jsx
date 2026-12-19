@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, Link, Outlet } from 'react-router-dom';
 import {
-    LayoutDashboard, ChevronRight, RefreshCw, Users, MapPin, 
-    Compass, Hotel, Settings, LogOut, Ticket, ShieldAlert, 
-    Briefcase, Star, Zap, Tag, Wallet
+    LayoutDashboard, ChevronRight, Users, MapPin,
+    Compass, Hotel, Settings, LogOut, Ticket, ShieldAlert,
+    Briefcase, Star, Zap, Tag, Wallet, Menu, X
 } from 'lucide-react';
-import { useAdminData } from '../../contexts/AdminDataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_ENDPOINTS } from '../../utils/ConstantSystems';
 
@@ -28,6 +27,17 @@ const menuItems = [
 const AdminLayout = () => {
     const location = useLocation();
     const { currentUser, logout } = useAuth() || {};
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+
+    useEffect(() => {
+        setSidebarOpen(false);
+    }, [location.pathname]);
+
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') setSidebarOpen(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, []);
 
     const getBreadcrumbs = () => {
         const pathnames = location.pathname.split('/').filter((x) => x);
@@ -40,16 +50,17 @@ const AdminLayout = () => {
                 'users': 'Người dùng', 'providers': 'Nhà cung cấp', 'locations': 'Địa điểm',
                 'categories': 'Danh mục', 'services': 'Dịch vụ', 'bookings': 'Đặt chỗ',
                 'coupons': 'Mã giảm giá', 'reviews': 'Đánh giá', 'automation': 'Tự động hóa',
-                'reports': 'Báo cáo', 'settings': 'Cài đặt', 'dashboard': 'Bảng điều khiển'
+                'reports': 'Báo cáo', 'settings': 'Cài đặt', 'dashboard': 'Bảng điều khiển',
+                'wallet': 'Ví & Thanh toán'
             };
             label = map[name] || label;
             return (
-                <div key={routeTo} className="flex items-center">
-                    <ChevronRight size={14} className="mx-2 text-slate-300" />
+                <div key={routeTo} className="flex items-center min-w-0">
+                    <ChevronRight size={14} className="mx-1.5 sm:mx-2 text-slate-300 shrink-0" />
                     {isLast ? (
-                        <span className="text-slate-900 font-bold text-sm">{label}</span>
+                        <span className="text-slate-900 font-bold text-sm truncate">{label}</span>
                     ) : (
-                        <Link to={routeTo} className="text-slate-400 hover:text-indigo-600 transition-colors text-sm font-medium">
+                        <Link to={routeTo} className="text-slate-400 hover:text-[#0EA5E9] transition-colors text-sm font-medium truncate">
                             {label}
                         </Link>
                     )}
@@ -59,73 +70,109 @@ const AdminLayout = () => {
     };
 
     return (
-        <div className="flex min-h-screen bg-[#F8FAFC]">
-            {/* Sidebar tích hợp trực tiếp */}
-            <aside className="w-64 bg-[#0f172a] text-white flex flex-col fixed inset-y-0 left-0 z-[100] shadow-2xl shadow-indigo-900/20">
-                <div className="p-6 border-b border-white/5">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                            <Compass className="text-white" size={24} />
+        <div className="flex min-h-dvh bg-[#F8FAFC] overflow-x-clip">
+            {/* Mobile Backdrop */}
+            {sidebarOpen && (
+                <div
+                    className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-[90] lg:hidden"
+                    onClick={() => setSidebarOpen(false)}
+                />
+            )}
+
+            {/* Responsive Sidebar */}
+            <aside
+                className={`w-64 bg-[#0f172a] text-white flex flex-col fixed inset-y-0 left-0 z-[100] shadow-2xl transition-transform duration-300 ease-out ${
+                    sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+                }`}
+            >
+                <div className="p-5 border-b border-white/10 flex items-center justify-between gap-2">
+                    <Link to="/" className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center p-1 shadow-lg shrink-0">
+                            <img src="/images/logo-icon.png" alt="TravelBook" className="w-full h-full object-contain" />
                         </div>
-                        <div>
-                            <h1 className="text-lg font-black tracking-tight leading-none">STB <span className="text-indigo-400 text-xs">ADMIN</span></h1>
-                            <p className="text-[9px] text-gray-500 mt-1 uppercase tracking-widest font-bold">Quản trị hệ thống</p>
+                        <div className="min-w-0">
+                            <h1 className="text-lg font-black tracking-tight leading-none truncate">
+                                <span className="text-white">Travel</span><span className="text-[#FF7A00]">Book</span>
+                            </h1>
+                            <p className="text-[10px] text-sky-300/70 mt-1 uppercase tracking-widest font-bold">Admin Portal</p>
                         </div>
-                    </div>
+                    </Link>
+                    <button
+                        type="button"
+                        aria-label="Đóng thanh điều hướng"
+                        onClick={() => setSidebarOpen(false)}
+                        className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+                    >
+                        <X size={18} />
+                    </button>
                 </div>
 
-                <nav className="flex-1 p-4 space-y-1 overflow-y-auto no-scrollbar scroll-smooth">
+                <nav className="flex-1 p-3.5 space-y-1 overflow-y-auto no-scrollbar scroll-smooth">
                     {menuItems.map((item) => {
                         const isActive = location.pathname === item.path;
                         return (
-                            <Link key={item.label} to={item.path} className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-black transition-all duration-300 uppercase tracking-wider ${isActive ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 ring-1 ring-white/10 scale-[1.02]' : 'text-slate-500 hover:bg-white/5 hover:text-white'}`}>
-                                <item.icon size={16} className={`${isActive ? 'text-white' : 'text-slate-500'}`} />
-                                {item.label}
+                            <Link
+                                key={item.label}
+                                to={item.path}
+                                className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition-all duration-200 uppercase tracking-wider min-h-[44px] ${
+                                    isActive
+                                        ? 'bg-[#0EA5E9] text-white shadow-lg shadow-sky-500/25'
+                                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                                }`}
+                            >
+                                <item.icon size={17} className={isActive ? 'text-white shrink-0' : 'text-slate-400 shrink-0'} />
+                                <span className="truncate">{item.label}</span>
                             </Link>
                         );
                     })}
                 </nav>
 
-                <div className="p-4 border-t border-white/5 bg-[#0a101f]">
-                    <div className="flex items-center gap-3 mb-4 px-3 py-2.5 rounded-2xl bg-white/5 border border-white/5">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center text-white text-sm font-bold border border-white/10">
+                <div className="p-4 border-t border-white/10 bg-[#0a101f]">
+                    <div className="flex items-center gap-3 mb-3 px-3 py-2.5 rounded-2xl bg-white/5 border border-white/5">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#0C4A6E] flex items-center justify-center text-white text-sm font-bold shrink-0">
                             {((currentUser?.displayName || currentUser?.email || 'A')[0]).toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
-                            <p className="text-xs font-black truncate text-gray-100 uppercase">{currentUser?.displayName || 'Admin'}</p>
-                            <p className="text-[9px] text-indigo-400/60 truncate uppercase font-bold tracking-tighter">Administrator</p>
+                            <p className="text-xs font-bold truncate text-slate-100">{currentUser?.displayName || 'Admin'}</p>
+                            <p className="text-[10px] text-sky-400/80 truncate uppercase font-bold tracking-tight">Administrator</p>
                         </div>
                     </div>
                     {logout && (
-                        <button onClick={logout} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[10px] font-black text-rose-400 hover:bg-rose-500/10 transition-all uppercase tracking-widest cursor-pointer">
-                            <LogOut size={16} /> Đăng xuất
+                        <button
+                            type="button"
+                            onClick={logout}
+                            className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10 transition-colors uppercase tracking-wider"
+                        >
+                            <LogOut size={16} />
+                            <span>Đăng xuất</span>
                         </button>
                     )}
                 </div>
             </aside>
 
             {/* Main Content Area */}
-            <div className="flex-1 ml-64 flex flex-col w-full relative">
-                <header className="h-20 bg-white/80 backdrop-blur-xl border-b border-slate-100 flex items-center justify-between px-10 sticky top-0 z-[40]">
-                    <div className="flex items-center">
-                        <div className="flex items-center text-slate-400">
-                            <LayoutDashboard size={18} className="text-indigo-500" />
+            <div className="flex-1 lg:ml-64 flex flex-col min-w-0 w-full relative">
+                <header className="h-16 sm:h-20 bg-white/90 backdrop-blur-xl border-b border-slate-200/70 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-[40] gap-3">
+                    <div className="flex items-center min-w-0 gap-2">
+                        <button
+                            type="button"
+                            aria-label="Mở menu quản trị"
+                            onClick={() => setSidebarOpen(true)}
+                            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 shrink-0"
+                        >
+                            <Menu size={20} />
+                        </button>
+                        <div className="flex items-center text-slate-400 min-w-0 overflow-hidden">
+                            <LayoutDashboard size={18} className="text-[#0EA5E9] shrink-0" />
                             {getBreadcrumbs()}
                         </div>
                     </div>
                 </header>
 
-                <main className="flex-1 p-10 bg-[#F8FAFC]">
+                <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-[#F8FAFC] min-w-0">
                     <Outlet />
                 </main>
             </div>
-            
-            <style>{`
-                .no-scrollbar::-webkit-scrollbar { display: none; }
-                .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-                @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-                main { animation: fadeIn 0.4s ease-out; }
-            `}</style>
         </div>
     );
 };

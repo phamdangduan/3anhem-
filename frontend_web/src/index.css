@@ -1,20 +1,57 @@
 ﻿@import "tailwindcss";
 
 @theme {
-  --font-sans: "Quicksand", system-ui, sans-serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Be Vietnam Pro", system-ui, sans-serif;
+  --color-brand-primary: #0EA5E9;
+  --color-brand-ocean: #0C4A6E;
+  --color-brand-sky: #38BDF8;
+  --color-brand-accent: #EA580C;
+  --color-brand-accent-hover: #C2410C;
+  --color-brand-surface: #F0F9FF;
 }
 
-* {
-  font-family: "Quicksand", system-ui, sans-serif !important;
+:root {
+  --color-primary: #0EA5E9;
+  --color-primary-dark: #0C4A6E;
+  --color-secondary: #38BDF8;
+  --color-accent: #EA580C;
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-foreground: #0F172A;
+  --color-muted: #F0F9FF;
+  --color-muted-foreground: #475569;
+  --color-border: #E2E8F0;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
+  font-family: var(--font-sans);
+  color: var(--color-foreground);
+  background-color: var(--color-surface);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Accessible keyboard focus indicator */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* Global Cursor Pointer for Interactive Elements */
-button, 
+a,
+button,
 [role="button"],
 input[type="button"],
 input[type="submit"],
@@ -27,9 +64,22 @@ input:disabled {
   cursor: not-allowed;
 }
 
-/* Custom Scrollbar for a premium look */
+/* Hide scrollbars cleanly for horizontal snap strips */
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide,
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom Scrollbar for desktop */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -37,13 +87,14 @@ input:disabled {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
-  border-radius: 10px;
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
+  background: #94a3b8;
 }
+
 /* Optimistic UI Styles */
 .optimistic-updating {
   position: relative;
@@ -52,16 +103,16 @@ input:disabled {
 }
 
 .optimistic-updating::after {
-  content: "Ðang c?p nh?t...";
+  content: "Đang cập nhật...";
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-size: 0.75rem;
-  color: #4f46e5;
+  color: #0284c7;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border-radius: inherit;
@@ -73,13 +124,13 @@ input:disabled {
   animation: pulse-border 1.5s infinite;
   position: relative;
   opacity: 0.6;
-  border: 2px dashed #4f46e5 !important;
+  border: 2px dashed #0ea5e9 !important;
 }
 
 @keyframes pulse-border {
-  0% { border-color: #e2e8f0; }
-  50% { border-color: #4f46e5; }
-  100% { border-color: #e2e8f0; }
+  0% { border-color: #bae6fd; }
+  50% { border-color: #0ea5e9; }
+  100% { border-color: #bae6fd; }
 }
 
 .optimistic-adding-text {
@@ -89,8 +140,20 @@ input:disabled {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  color: #4f46e5;
-  background: rgba(255, 255, 255, 0.4);
+  color: #0284c7;
+  background: rgba(255, 255, 255, 0.5);
   z-index: 10;
   border-radius: inherit;
+}
+
+/* Respect user reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

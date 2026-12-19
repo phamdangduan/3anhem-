@@ -14,19 +14,11 @@ const NewsFeed = () => {
 
     return (
         <SocialDataProvider>
-            <div className="min-h-screen bg-white text-black font-sans flex justify-center">
-                <style dangerouslySetInnerHTML={{
-                    __html: `
-                    .hide-scrollbar::-webkit-scrollbar { display: none; }
-                `}} />
+            <div className="min-h-dvh bg-slate-50/40 text-slate-900 flex justify-center overflow-x-clip">
+                <div className="w-full max-w-7xl flex justify-center lg:justify-between relative md:px-4 lg:px-6">
+                    <Sidebar openCreateModal={() => setIsCreateModalOpen(true)} />
 
-                <div className="w-full flex justify-between relative px-2 md:px-6">
-
-                    <Sidebar
-                        openCreateModal={() => setIsCreateModalOpen(true)}
-                    />
-
-                    <main className="flex-1 max-w-[620px] min-h-screen border-x border-gray-100 bg-white shadow-[0_0_40px_rgba(0,0,0,0.02)]">
+                    <main className="flex-1 w-full max-w-[640px] min-h-dvh pb-20 md:pb-6 md:border-x border-slate-200/70 bg-white shadow-[0_0_40px_rgba(15,23,42,0.03)] min-w-0">
                         <Outlet context={{
                             openCreateModal: () => setIsCreateModalOpen(true),
                             refreshTrigger
@@ -34,7 +26,6 @@ const NewsFeed = () => {
                     </main>
 
                     <RightSidebar />
-
                 </div>
 
                 <CreatePostModal
@@ -43,11 +34,10 @@ const NewsFeed = () => {
                     onPostCreated={refreshFeed}
                 />
 
-
                 <FloatingMessageButton />
             </div>
         </SocialDataProvider>
     );
-}
+};
 
 export default NewsFeed;

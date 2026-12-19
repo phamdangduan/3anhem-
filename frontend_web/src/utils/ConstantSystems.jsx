@@ -2,7 +2,7 @@
  * Lưu trữ các giá trị cố định để tránh việc gõ sai chuỗi (hard-coded strings).
  */
 
-export const APP_NAME = "Social Travel Booking";
+export const APP_NAME = "TravelBook";
 
 export const BOOKING_STATUS = {
     PENDING: 'pending',     // Đang chờ xử lý

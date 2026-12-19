@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import BrandLogo from '../components/common/BrandLogo';
 
 const DashboardLayout = ({ roleTitle = 'Dashboard' }) => {
     const { currentUser, logout } = useAuth();
@@ -20,7 +21,9 @@ const DashboardLayout = ({ roleTitle = 'Dashboard' }) => {
             {/* Sidebar */}
             <aside className="w-64 bg-white border-r border-slate-200 flex flex-col">
                 <div className="h-16 flex items-center px-6 border-b border-slate-200">
-                    <Link to="/" className="text-xl font-bold text-sky-600">TravelWise</Link>
+                    <Link to="/" className="flex items-center">
+                        <BrandLogo className="h-9 w-auto" />
+                    </Link>
                 </div>
                 
                 <div className="flex-1 overflow-y-auto py-4">

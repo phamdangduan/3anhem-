@@ -71,7 +71,7 @@ const SearchPage = () => {
     // Sync state with URL parameters when component mounts or URL changes
     useEffect(() => {
         const typeParam = searchParams.get('type');
-        if (typeParam === 'accommodation' || typeParam === 'hotel') {
+        if (typeParam === 'accommodation' || typeParam === 'hotel' || typeParam === 'stay') {
             setSelectedType('hotel');
         } else if (typeParam === 'tour') {
             setSelectedType('tour');

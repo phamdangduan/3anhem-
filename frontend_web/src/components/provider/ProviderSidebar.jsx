@@ -11,7 +11,8 @@ import {
     Wallet,
     Calendar,
     MessageSquare,
-    ArrowUp
+    ArrowUp,
+    X
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { API_ENDPOINTS } from '../../utils/ConstantSystems';
@@ -27,25 +28,39 @@ const menuItems = [
     { icon: Settings, label: 'Cài đặt cửa hàng', path: API_ENDPOINTS.PROVIDER_SETTINGS },
 ];
 
-const ProviderSidebar = () => {
+const ProviderSidebar = ({ isOpen = false, onClose }) => {
     const { currentUser, logout } = useAuth();
     const location = useLocation();
 
     return (
-        <aside className="w-64 bg-[#0f172a] text-white flex flex-col fixed inset-y-0 left-0 z-50">
+        <aside
+            className={`w-64 bg-[#0f172a] text-white flex flex-col fixed inset-y-0 left-0 z-50 shadow-2xl transition-transform duration-300 ease-out ${
+                isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+            }`}
+        >
             {/* Logo */}
-            <div className="p-6 border-b border-white/5">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                        <Hotel className="text-white" size={24} />
+            <div className="p-5 border-b border-white/10 flex items-center justify-between gap-2">
+                <Link to="/" className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center p-1 shadow-lg shrink-0">
+                        <img src="/images/logo-icon.png" alt="TravelBook" className="w-full h-full object-contain" />
                     </div>
-                    <div>
-                        <h1 className="text-lg font-black tracking-tight leading-none">
-                            <span className="text-emerald-400">STB</span> PARTNER
+                    <div className="min-w-0">
+                        <h1 className="text-lg font-black tracking-tight leading-none truncate">
+                            <span className="text-white">Travel</span><span className="text-[#FF7A00]">Book</span>
                         </h1>
-                        <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-widest font-bold">Provider Portal</p>
+                        <p className="text-[10px] text-sky-300/70 mt-1 uppercase tracking-widest font-bold">Provider Portal</p>
                     </div>
-                </div>
+                </Link>
+                {onClose && (
+                    <button
+                        type="button"
+                        aria-label="Đóng thanh điều hướng"
+                        onClick={onClose}
+                        className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+                    >
+                        <X size={18} />
+                    </button>
+                )}
             </div>
 
             {/* Menu */}

@@ -45,17 +45,17 @@ const AdminSidebar = () => {
         <aside className="w-64 bg-[#0f172a] text-white flex flex-col fixed inset-y-0 left-0 z-[100] shadow-2xl">
             {/* Logo */}
             <div className="p-6 border-b border-white/5">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-sky-500 rounded-xl flex items-center justify-center shadow-lg shadow-sky-500/20">
-                        <Compass className="text-white" size={24} />
+                <Link to="/" className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center p-1 shadow-lg">
+                        <img src="/images/logo-icon.png" alt="TravelBook" className="w-full h-full object-contain" />
                     </div>
                     <div>
                         <h1 className="text-lg font-black tracking-tight leading-none">
-                            <span className="text-sky-400">STB</span> ADMIN
+                            <span className="text-white">Travel</span><span className="text-[#FF7A00]">Book</span>
                         </h1>
-                        <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-widest font-bold">System Manager</p>
+                        <p className="text-[10px] text-gray-400 mt-1 uppercase tracking-widest font-bold">Admin Portal</p>
                     </div>
-                </div>
+                </Link>
             </div>
 
             {/* Menu */}

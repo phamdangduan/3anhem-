@@ -79,23 +79,24 @@ const ServiceCard = ({ service, className = '' }) => {
     return (
         <Link
             to={`/service/${slug}`}
-            className={`group flex flex-col h-full bg-white rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all duration-300 border border-gray-100/50 ${className}`}
+            className={`group flex flex-col h-full bg-white rounded-3xl overflow-hidden shadow-[0_4px_24px_rgb(15,23,42,0.05)] hover:shadow-[0_12px_32px_rgb(12,74,110,0.12)] hover:-translate-y-1 transition-all duration-300 border border-slate-200/70 ${className}`}
         >
             {/* Image Section */}
-            <div className="relative aspect-[16/10] overflow-hidden">
+            <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                 <img
                     src={mainImage}
                     alt={name}
+                    loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
 
                 {/* Glassmorphism Badge: Type */}
-                <div className="absolute top-4 left-4 flex flex-col gap-2">
-                    <span className={`backdrop-blur-md ${type === 'tour' ? 'bg-amber-500/90' : 'bg-sky-600/90'} text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm self-start`}>
+                <div className="absolute top-3.5 left-3.5 flex flex-col gap-2">
+                    <span className={`backdrop-blur-md ${type === 'tour' ? 'bg-[#EA580C]/90' : 'bg-[#0C4A6E]/90'} text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm self-start`}>
                         {typeLabel}
                     </span>
                     {isSuspended && (
-                        <span className="backdrop-blur-md bg-rose-500/90 text-white text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider shadow-sm self-start flex items-center gap-1">
+                        <span className="backdrop-blur-md bg-rose-600/90 text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm self-start flex items-center gap-1">
                             <AlertCircle size={12} />
                             Tạm ngưng
                         </span>
@@ -104,18 +105,20 @@ const ServiceCard = ({ service, className = '' }) => {
 
                 {/* Favorite Button */}
                 <button
+                    type="button"
                     onClick={handleFavorite}
-                    className={`absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-all ${
-                        isFavorited 
-                            ? 'bg-rose-500 text-white' 
-                            : 'bg-white/80 text-gray-500 hover:text-rose-500'
+                    aria-label={isFavorited ? `Bỏ lưu ${name}` : `Lưu ${name} vào yêu thích`}
+                    className={`absolute top-3.5 right-3.5 w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-all ${
+                        isFavorited
+                            ? 'bg-rose-500 text-white'
+                            : 'bg-white/85 text-slate-600 hover:text-rose-500 hover:bg-white'
                     }`}
                 >
-                    <Heart size={16} className={isFavorited ? 'fill-current' : ''} />
+                    <Heart size={17} className={isFavorited ? 'fill-current' : ''} />
                 </button>
 
                 {/* Sold Badge */}
-                <div className="absolute bottom-4 left-4 bg-slate-900/60 backdrop-blur-sm text-white text-[10px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                <div className="absolute bottom-3.5 left-3.5 bg-slate-950/65 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-lg flex items-center gap-1.5 tabular-nums">
                     <Users size={12} />
                     <span>{soldCount} lượt đặt</span>
                 </div>
@@ -160,19 +163,19 @@ const ServiceCard = ({ service, className = '' }) => {
                 )}
 
                 {/* Footer Info Row */}
-                <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
-                    <div className="flex flex-col">
-                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Từ</span>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-[17px] font-black text-sky-700">{formatPrice(price)}</span>
+                <div className="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Từ</span>
+                        <div className="flex items-baseline gap-1 flex-wrap">
+                            <span className="text-[17px] font-black text-[#EA580C] tabular-nums">{formatPrice(price)}</span>
                             {type === 'hotel' || type === 'homestay' ? (
-                                <span className="text-[10px] text-slate-400 font-bold">/ đêm / {unitLabel}</span>
+                                <span className="text-[11px] text-slate-500 font-semibold">/ đêm</span>
                             ) : (
-                                <span className="text-[10px] text-slate-400 font-bold">/ {unitLabel}</span>
+                                <span className="text-[11px] text-slate-500 font-semibold">/ {unitLabel}</span>
                             )}
                         </div>
                     </div>
-                    <div className="flex items-center gap-1.5 text-slate-400">
+                    <div className="flex items-center gap-1 text-slate-500 shrink-0">
                         <Clock size={12} />
                         <span className="text-[11px] font-bold">{duration}</span>
                     </div>

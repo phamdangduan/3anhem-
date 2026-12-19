@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, MessageCircle, Share2, Repeat2, Send, MoreHorizontal, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Heart, MessageCircle, Share2, Repeat2, Send, MoreHorizontal, ArrowRight } from 'lucide-react';
 import axios from 'axios';
 import { formatDistanceToNow } from 'date-fns';
 import { vi } from 'date-fns/locale';
@@ -52,15 +53,19 @@ const CommunityFeed = () => {
     return (
         <section className="py-20 bg-slate-50/30">
             <div className="max-w-7xl mx-auto px-4">
-                <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div className="mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
-                        <div className="w-12 h-1 bg-sky-500 rounded-full mb-4"></div>
-                        <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-2">Khoảnh khắc chia sẻ</h2>
-                        <p className="text-slate-400 font-semibold text-sm uppercase tracking-wider">Góc nhìn thực tế từ cộng đồng du lịch</p>
+                        <div className="flex items-center gap-1.5 mb-3">
+                            <span className="w-8 h-1 bg-[#0EA5E9] rounded-full" />
+                            <span className="w-3 h-1 bg-[#EA580C] rounded-full" />
+                        </div>
+                        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-1.5">Khoảnh khắc chia sẻ</h2>
+                        <p className="text-slate-500 font-medium text-sm">Góc nhìn thực tế từ cộng đồng du lịch TravelBook</p>
                     </div>
-                    <button className="text-sky-600 font-bold text-sm hover:underline flex items-center gap-1 group">
-                        Khám phá thêm <span className="group-hover:translate-x-1 transition-transform">→</span>
-                    </button>
+                    <Link to="/newsfeed" className="text-[#0C4A6E] hover:text-[#0EA5E9] font-bold text-sm inline-flex items-center gap-1.5 group transition-colors self-start sm:self-auto">
+                        <span>Khám phá thêm</span>
+                        <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                    </Link>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
