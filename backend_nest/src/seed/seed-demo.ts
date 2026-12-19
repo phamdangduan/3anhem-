@@ -344,6 +344,8 @@ async function seedDemoData(): Promise<void> {
         media: [
           { id: '01a19149-0009-4000-8000-000000000001', url: '/images/real/da-nang-2-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
           { id: '01a19149-0009-4000-8000-000000000002', url: '/images/real/da-nang-3-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0009-4000-8000-000000000003', url: '/images/real/da-nang-1-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0009-4000-8000-000000000004', url: '/images/real/da-nang-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [
           { id: '01a19148-0009-4000-8000-000000000001', day_number: 1, title: 'Check-in Cầu Rồng & Sông Hàn', description: 'Trải nghiệm dạo bộ cầu Rồng và xem phun lửa cuối tuần.', activities: ['19:00 Tập trung bờ Đông', '20:30 Ngắm Cầu Rồng'], created_at: now },
@@ -376,6 +378,8 @@ async function seedDemoData(): Promise<void> {
         media: [
           { id: '01a19149-0010-4000-8000-000000000001', url: '/images/real/hoi-an-1-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
           { id: '01a19149-0010-4000-8000-000000000002', url: '/images/real/hoi-an-2-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0010-4000-8000-000000000003', url: '/images/real/hoi-an-3-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0010-4000-8000-000000000004', url: '/images/real/hoi-an-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [],
       },
@@ -406,6 +410,8 @@ async function seedDemoData(): Promise<void> {
         media: [
           { id: '01a19149-0001-4000-8000-000000000001', url: '/images/real/da-nang-1-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
           { id: '01a19149-0001-4000-8000-000000000002', url: '/images/real/da-nang-4-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0001-4000-8000-000000000003', url: '/images/real/da-nang-2-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0001-4000-8000-000000000004', url: '/images/real/hoi-an-3-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [
           { id: '01a19148-0001-4000-8000-000000000001', day_number: 1, title: 'Đón sân bay - Ngũ Hành Sơn - Phố cổ Hội An', description: 'Khám phá non nước Ngũ Hành Sơn và thả đèn hoa đăng Hội An.', activities: ['14:00 Check-in khách sạn', '17:30 Dạo phố cổ Hội An'], created_at: now },
@@ -439,6 +445,8 @@ async function seedDemoData(): Promise<void> {
         media: [
           { id: '01a19149-0002-4000-8000-000000000001', url: '/images/real/da-nang-3-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
           { id: '01a19149-0002-4000-8000-000000000002', url: '/images/real/da-nang-1-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0002-4000-8000-000000000003', url: '/images/real/da-nang-2-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0002-4000-8000-000000000004', url: '/images/real/da-nang-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [],
       },
@@ -468,6 +476,9 @@ async function seedDemoData(): Promise<void> {
         vehicle_detail: null,
         media: [
           { id: '01a19149-0003-4000-8000-000000000001', url: '/images/real/hoi-an-3-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
+          { id: '01a19149-0003-4000-8000-000000000002', url: '/images/real/hoi-an-1-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0003-4000-8000-000000000003', url: '/images/real/hoi-an-2-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0003-4000-8000-000000000004', url: '/images/real/hoi-an-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [],
       },
@@ -498,6 +509,8 @@ async function seedDemoData(): Promise<void> {
         media: [
           { id: '01a19149-0004-4000-8000-000000000001', url: '/images/real/phu-quoc-2-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
           { id: '01a19149-0004-4000-8000-000000000002', url: '/images/real/phu-quoc-1-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0004-4000-8000-000000000003', url: '/images/real/phu-quoc-3-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0004-4000-8000-000000000004', url: '/images/real/phu-quoc-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [],
       },
@@ -527,6 +540,9 @@ async function seedDemoData(): Promise<void> {
         vehicle_detail: null,
         media: [
           { id: '01a19149-0005-4000-8000-000000000001', url: '/images/real/hue-2-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
+          { id: '01a19149-0005-4000-8000-000000000002', url: '/images/real/hue-1-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0005-4000-8000-000000000003', url: '/images/real/hue-3-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0005-4000-8000-000000000004', url: '/images/real/hue-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [],
       },
@@ -557,6 +573,8 @@ async function seedDemoData(): Promise<void> {
         media: [
           { id: '01a19149-0006-4000-8000-000000000001', url: '/images/real/da-lat-1-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
           { id: '01a19149-0006-4000-8000-000000000002', url: '/images/real/da-lat-2-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0006-4000-8000-000000000003', url: '/images/real/da-lat-3-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0006-4000-8000-000000000004', url: '/images/real/da-lat-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [],
       },
@@ -586,6 +604,9 @@ async function seedDemoData(): Promise<void> {
         vehicle_detail: null,
         media: [
           { id: '01a19149-0007-4000-8000-000000000001', url: '/images/real/quy-nhon-1-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
+          { id: '01a19149-0007-4000-8000-000000000002', url: '/images/real/quy-nhon-2-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0007-4000-8000-000000000003', url: '/images/real/quy-nhon-3-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0007-4000-8000-000000000004', url: '/images/real/quy-nhon-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [],
       },
@@ -616,6 +637,8 @@ async function seedDemoData(): Promise<void> {
         media: [
           { id: '01a19149-0008-4000-8000-000000000001', url: '/images/real/ha-long-1-v4.jpg', is_cover: true, sort_order: 1, type: 'image', created_at: now },
           { id: '01a19149-0008-4000-8000-000000000002', url: '/images/real/ha-long-3-v4.jpg', is_cover: false, sort_order: 2, type: 'image', created_at: now },
+          { id: '01a19149-0008-4000-8000-000000000003', url: '/images/real/ha-long-2-v4.jpg', is_cover: false, sort_order: 3, type: 'image', created_at: now },
+          { id: '01a19149-0008-4000-8000-000000000004', url: '/images/real/ha-long-4-v4.jpg', is_cover: false, sort_order: 4, type: 'image', created_at: now },
         ],
         schedules: [],
       },
@@ -638,6 +661,11 @@ async function seedDemoData(): Promise<void> {
           },
         },
         { upsert: true },
+      );
+
+      await servicesCol.updateOne(
+        { id: svc.id, $expr: { $lt: [{ $size: { $ifNull: ['$media', []] } }, 4] } },
+        { $set: { media: svc.media, updated_at: now } },
       );
     }
     console.log('✅ 10 Services (including 2.000đ & 10.000đ SePay test services) seeded.');

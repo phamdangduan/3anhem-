@@ -7,7 +7,8 @@ import {
     TrendingUp,
     TrendingDown,
     Clock,
-    Loader2
+    RotateCw,
+    Star
 } from 'lucide-react';
 import {
     AreaChart,
@@ -27,24 +28,21 @@ import DashboardSkeleton from '../../components/common/DashboardSkeleton';
 const DashboardManagement = () => {
     const auth = useAuth();
     const currentUser = auth ? auth.currentUser : null;
-    const {
-        stats: dashboardData, fetchStats, loadingStates
-    } = useAdminData();
+    const { stats: dashboardData, fetchStats, loadingStates } = useAdminData();
 
     const loading = loadingStates.stats;
-    const [error, setError] = useState(null);
+    const [error] = useState(null);
 
     useEffect(() => {
         fetchStats();
     }, [fetchStats]);
 
-    // Format số lớn thành dạng đọc được (ví dụ: 1200000 → 1.2M₫)
     const formatRevenue = (value) => {
         if (!value || value === 0) return '0₫';
         if (value >= 1000000000) return (value / 1000000000).toFixed(1) + 'B₫';
         if (value >= 1000000) return (value / 1000000).toFixed(1) + 'M₫';
         if (value >= 1000) return (value / 1000).toFixed(0) + 'K₫';
-        return value.toLocaleString() + '₫';
+        return value.toLocaleString('vi-VN') + '₫';
     };
 
     const formatGrowth = (value) => {
@@ -55,11 +53,11 @@ const DashboardManagement = () => {
 
     const getStatusStyle = (status) => {
         switch (status) {
-            case 'completed': return 'bg-emerald-50 text-emerald-600 border-emerald-100';
-            case 'confirmed': return 'bg-sky-50 text-sky-600 border-sky-100';
-            case 'pending': return 'bg-amber-50 text-amber-600 border-amber-100';
-            case 'cancelled': return 'bg-rose-50 text-rose-600 border-rose-100';
-            default: return 'bg-gray-50 text-gray-600 border-gray-100';
+            case 'completed': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            case 'confirmed': return 'bg-sky-50 text-[#0284C7] border-sky-200';
+            case 'pending': return 'bg-amber-50 text-amber-700 border-amber-200';
+            case 'cancelled': return 'bg-rose-50 text-rose-700 border-rose-200';
+            default: return 'bg-slate-50 text-slate-600 border-slate-200';
         }
     };
 
@@ -73,7 +71,6 @@ const DashboardManagement = () => {
         }
     };
 
-    // Lấy giờ hiện tại để chào
     const getGreeting = () => {
         const hour = new Date().getHours();
         if (hour < 12) return 'Chào buổi sáng';
@@ -88,14 +85,15 @@ const DashboardManagement = () => {
     if (error) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-                <div className="w-20 h-20 rounded-3xl bg-rose-50 flex items-center justify-center text-rose-500 mb-6">
-                    <BarChart3 size={40} />
+                <div className="size-16 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 mb-5">
+                    <BarChart3 size={32} />
                 </div>
-                <h2 className="text-xl font-black text-slate-900 mb-2">Không thể tải Dashboard</h2>
-                <p className="text-gray-500 font-medium mb-6">{error}</p>
+                <h2 className="text-xl font-extrabold text-slate-900 mb-2 text-balance">Không thể tải Dashboard</h2>
+                <p className="text-slate-500 text-sm mb-6">{error}</p>
                 <button
+                    type="button"
                     onClick={fetchStats}
-                    className="bg-sky-500 text-white px-8 py-3 rounded-2xl font-bold shadow-lg shadow-sky-500/20 hover:bg-sky-600 transition-all cursor-pointer"
+                    className="bg-[#0C4A6E] text-white px-6 h-10 rounded-xl text-sm font-semibold hover:bg-[#0284C7] transition-colors"
                 >
                     Thử lại
                 </button>
@@ -108,7 +106,7 @@ const DashboardManagement = () => {
     const statCards = [
         {
             label: 'Tổng người dùng',
-            value: stats?.total_users?.toLocaleString() || '0',
+            value: stats?.total_users?.toLocaleString('vi-VN') || '0',
             icon: Users,
             change: formatGrowth(stats?.user_growth || 0),
             trend: (stats?.user_growth || 0) >= 0 ? 'up' : 'down',
@@ -116,7 +114,7 @@ const DashboardManagement = () => {
         },
         {
             label: 'Nhà cung cấp',
-            value: stats?.total_providers?.toLocaleString() || '0',
+            value: stats?.total_providers?.toLocaleString('vi-VN') || '0',
             icon: Briefcase,
             change: `${stats?.pending_providers || 0} chờ duyệt`,
             trend: 'up',
@@ -132,7 +130,7 @@ const DashboardManagement = () => {
         },
         {
             label: 'Booking hôm nay',
-            value: stats?.new_bookings_today?.toLocaleString() || '0',
+            value: stats?.new_bookings_today?.toLocaleString('vi-VN') || '0',
             icon: Clock,
             change: `${stats?.bookings_this_month || 0} tháng này`,
             trend: 'up',
@@ -141,60 +139,64 @@ const DashboardManagement = () => {
     ];
 
     return (
-        <div className="space-y-8">
-            {/* Header info */}
-            <div className="flex items-center justify-between">
+        <div className="space-y-6">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900">{getGreeting()}, {currentUser?.full_name || 'Admin'}!</h2>
-                    <p className="text-gray-500 text-sm mt-1 font-medium">
-                        Hệ thống có {stats?.total_services || 0} dịch vụ đang hoạt động
+                    <h1 className="text-2xl font-extrabold text-slate-900 text-balance">
+                        {getGreeting()}, {currentUser?.displayName || currentUser?.full_name || 'Admin'}
+                    </h1>
+                    <p className="text-slate-500 text-sm mt-1 tabular-nums">
+                        Hệ thống có {stats?.total_services || 0} dịch vụ hoạt động
                         {stats?.pending_services > 0 && ` • ${stats.pending_services} dịch vụ chờ duyệt`}
                     </p>
                 </div>
-                <div className="flex items-center gap-3">
-                    <button
-                        onClick={() => fetchStats(true)}
-                        className="bg-white border border-gray-100 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-700 shadow-sm hover:shadow-md transition-all cursor-pointer"
-                    >
-                        Làm mới dữ liệu
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    onClick={() => fetchStats(true)}
+                    className="self-start sm:self-auto inline-flex items-center gap-2 bg-white border border-slate-200 px-4 h-10 rounded-xl text-sm font-semibold text-slate-700 hover:border-sky-300 hover:text-[#0C4A6E] transition-colors"
+                >
+                    <RotateCw size={15} />
+                    <span>Làm mới dữ liệu</span>
+                </button>
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
                 {statCards.map((stat, idx) => (
                     <AdminMetricCard key={idx} {...stat} />
                 ))}
             </div>
 
-            {/* Revenue Chart Section */}
-            <div className="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
-                <div className="flex items-center justify-between mb-8">
+            {/* Revenue Chart */}
+            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                     <div>
-                        <h3 className="text-xl font-black text-slate-900">Phân tích Doanh thu</h3>
-                        <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mt-1">Dữ liệu 6 tháng gần nhất (Triệu VND)</p>
+                        <h2 className="text-lg font-extrabold text-slate-900">Phân tích doanh thu</h2>
+                        <p className="text-slate-500 text-xs font-medium mt-0.5">
+                            Dữ liệu 6 tháng gần nhất (Triệu VND)
+                        </p>
                     </div>
-                    <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border ${(stats?.revenue_growth || 0) >= 0
-                        ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
-                        : 'bg-rose-50 text-rose-600 border-rose-100'
-                        }`}>
-                        {(stats?.revenue_growth || 0) >= 0
-                            ? <TrendingUp size={16} />
-                            : <TrendingDown size={16} />
-                        }
-                        <span className="text-sm font-black">{formatGrowth(stats?.revenue_growth || 0)} so với tháng trước</span>
+                    <div
+                        className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold tabular-nums ${
+                            (stats?.revenue_growth || 0) >= 0
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                        }`}
+                    >
+                        {(stats?.revenue_growth || 0) >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                        <span>{formatGrowth(stats?.revenue_growth || 0)} so với tháng trước</span>
                     </div>
                 </div>
 
-                <div className="h-96 w-full">
+                <div className="h-72 sm:h-80 w-full">
                     {revenue_chart && revenue_chart.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                             <AreaChart data={revenue_chart}>
                                 <defs>
                                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.1} />
-                                        <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#0284c7" stopOpacity={0.14} />
+                                        <stop offset="95%" stopColor="#0284c7" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -202,17 +204,17 @@ const DashboardManagement = () => {
                                     dataKey="name"
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fill: '#94a3b8', fontSize: 12, fontWeight: 700 }}
-                                    dy={10}
+                                    tick={{ fill: '#64748b', fontSize: 12, fontWeight: 600 }}
+                                    dy={8}
                                 />
                                 <YAxis
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fill: '#94a3b8', fontSize: 12, fontWeight: 700 }}
+                                    tick={{ fill: '#64748b', fontSize: 12, fontWeight: 600 }}
                                 />
                                 <Tooltip
-                                    contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                                    cursor={{ stroke: '#0ea5e9', strokeWidth: 2 }}
+                                    contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 8px 20px -4px rgb(15 23 42 / 0.1)' }}
+                                    cursor={{ stroke: '#0284c7', strokeWidth: 1.5 }}
                                     formatter={(value, name) => [
                                         name === 'revenue' ? `${value}M₫` : value,
                                         name === 'revenue' ? 'Doanh thu' : 'Bookings'
@@ -221,24 +223,24 @@ const DashboardManagement = () => {
                                 <Area
                                     type="monotone"
                                     dataKey="revenue"
-                                    stroke="#0ea5e9"
-                                    strokeWidth={4}
+                                    stroke="#0284c7"
+                                    strokeWidth={2.5}
                                     fillOpacity={1}
                                     fill="url(#colorRevenue)"
                                 />
                             </AreaChart>
                         </ResponsiveContainer>
                     ) : (
-                        <div className="flex items-center justify-center h-full text-gray-400 font-bold">
+                        <div className="flex items-center justify-center h-full text-slate-400 text-sm font-semibold">
                             Chưa có dữ liệu doanh thu
                         </div>
                     )}
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Recent Bookings Table */}
-                <div className="lg:col-span-2">
+                <div className="lg:col-span-2 min-w-0">
                     <AdminTable
                         title="Giao dịch mới nhất"
                         description={`${recent_bookings?.length || 0} đơn đặt chỗ gần đây nhất từ hệ thống.`}
@@ -246,19 +248,21 @@ const DashboardManagement = () => {
                     >
                         {recent_bookings && recent_bookings.length > 0 ? (
                             recent_bookings.map((bk, idx) => (
-                                <tr key={bk.id || idx} className="hover:bg-gray-50/50 transition-colors">
-                                    <td className="px-8 py-4 font-mono text-xs font-bold text-gray-400">{bk.booking_code}</td>
-                                    <td className="px-8 py-4">
-                                        <span className="text-sm font-bold text-slate-700">{bk.customer}</span>
+                                <tr key={bk.id || idx} className="hover:bg-slate-50/70 transition-colors">
+                                    <td className="px-6 py-3.5 font-mono text-xs font-semibold text-slate-500 whitespace-nowrap">
+                                        {bk.booking_code}
                                     </td>
-                                    <td className="px-8 py-4">
-                                        <span className="text-sm text-gray-600 block max-w-[200px] truncate">{bk.service}</span>
+                                    <td className="px-6 py-3.5">
+                                        <span className="text-sm font-semibold text-slate-800 whitespace-nowrap">{bk.customer}</span>
                                     </td>
-                                    <td className="px-8 py-4">
-                                        <span className="text-sm font-black text-slate-900">{bk.amount}</span>
+                                    <td className="px-6 py-3.5">
+                                        <span className="text-sm text-slate-600 block max-w-[200px] truncate">{bk.service}</span>
                                     </td>
-                                    <td className="px-8 py-4">
-                                        <span className={`px-3 py-1 rounded-full text-[10px] font-bold border ${getStatusStyle(bk.status)}`}>
+                                    <td className="px-6 py-3.5 whitespace-nowrap">
+                                        <span className="text-sm font-bold text-slate-900 tabular-nums">{bk.amount}</span>
+                                    </td>
+                                    <td className="px-6 py-3.5 whitespace-nowrap">
+                                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getStatusStyle(bk.status)}`}>
                                             {getStatusLabel(bk.status)}
                                         </span>
                                     </td>
@@ -266,7 +270,7 @@ const DashboardManagement = () => {
                             ))
                         ) : (
                             <tr>
-                                <td colSpan={5} className="px-8 py-12 text-center text-gray-400 font-bold">
+                                <td colSpan={5} className="px-6 py-10 text-center text-slate-400 text-sm font-medium">
                                     Chưa có đơn đặt chỗ nào
                                 </td>
                             </tr>
@@ -274,37 +278,44 @@ const DashboardManagement = () => {
                     </AdminTable>
                 </div>
 
-                {/* Revenue Source + CTA */}
-                <div className="space-y-6">
-                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-                        <h3 className="text-lg font-bold text-slate-900 mb-6">Nguồn doanh thu</h3>
-                        <div className="space-y-6">
+                {/* Revenue Sources + Quick Summary */}
+                <div className="space-y-5">
+                    <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+                        <h3 className="text-base font-extrabold text-slate-900 mb-5">Nguồn doanh thu</h3>
+                        <div className="space-y-4">
                             {(revenue_sources || []).map((item, idx) => (
                                 <div key={idx}>
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">{item.label}</span>
-                                        <span className="text-sm font-black text-slate-900">{item.value}</span>
+                                    <div className="flex items-center justify-between mb-1.5">
+                                        <span className="text-xs font-semibold text-slate-600">{item.label}</span>
+                                        <span className="text-sm font-bold text-slate-900 tabular-nums">{item.value}</span>
                                     </div>
-                                    <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-                                        <div className={`h-full ${item.color}`} style={{ width: item.value }}></div>
+                                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                                        <div className={`h-full rounded-full ${item.color || 'bg-[#0284C7]'}`} style={{ width: item.value }} />
                                     </div>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    <div className="bg-[#0f172a] rounded-3xl p-8 shadow-xl text-white overflow-hidden relative">
-                        <div className="relative z-10">
-                            <Compass className="text-sky-400 mb-4" size={32} />
-                            <h3 className="text-lg font-bold mb-2">Tổng quan nhanh</h3>
-                            <p className="text-gray-400 text-sm mb-6 font-medium leading-relaxed">
-                                {stats?.pending_providers > 0
-                                    ? `Có ${stats.pending_providers} nhà cung cấp đang chờ phê duyệt.`
-                                    : `Hệ thống có ${stats?.total_services || 0} dịch vụ và ${stats?.total_reviews || 0} đánh giá (⭐ ${stats?.avg_rating || 0}).`
-                                }
-                            </p>
+                    <div className="bg-[#0C4A6E] rounded-2xl p-6 text-white">
+                        <div className="size-10 rounded-xl bg-white/10 flex items-center justify-center text-sky-300 mb-4">
+                            <Compass size={20} />
                         </div>
-                        <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-sky-500/10 rounded-full blur-3xl"></div>
+                        <h3 className="text-base font-bold mb-2">Tổng quan nhanh</h3>
+                        <p className="text-sky-100/85 text-sm leading-relaxed text-pretty">
+                            {stats?.pending_providers > 0 ? (
+                                `Có ${stats.pending_providers} nhà cung cấp đang chờ phê duyệt.`
+                            ) : (
+                                <>
+                                    Hệ thống đang có <strong className="text-white tabular-nums">{stats?.total_services || 0}</strong> dịch vụ và{' '}
+                                    <strong className="text-white tabular-nums">{stats?.total_reviews || 0}</strong> đánh giá
+                                    {' '}
+                                    <span className="inline-flex items-center gap-1 align-middle text-amber-300 font-bold tabular-nums">
+                                        (<Star size={13} className="fill-amber-300" /> {stats?.avg_rating || 0})
+                                    </span>.
+                                </>
+                            )}
+                        </p>
                     </div>
                 </div>
             </div>

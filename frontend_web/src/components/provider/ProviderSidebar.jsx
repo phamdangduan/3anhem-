@@ -74,8 +74,8 @@ const ProviderSidebar = ({ isOpen = false, onClose }) => {
                             target={item.target}
                             className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group
                                 ${isActive
-                                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
-                                    : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                                    ? 'bg-[#0EA5E9] text-white shadow-sm'
+                                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
                                 }`}
                         >
                             <item.icon size={18} className={`${isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'}`} />

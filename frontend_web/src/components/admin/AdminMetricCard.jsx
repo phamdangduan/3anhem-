@@ -1,34 +1,47 @@
 import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
-const AdminMetricCard = ({ label, value, icon: Icon, change, trend, color = 'sky' }) => {
-    const colorClasses = {
-        sky: 'bg-sky-500 shadow-sky-500/20',
-        emerald: 'bg-emerald-500 shadow-emerald-500/20',
-        amber: 'bg-amber-500 shadow-amber-500/20',
-        rose: 'bg-rose-500 shadow-rose-500/20',
-        violet: 'bg-violet-500 shadow-violet-500/20',
-        blue: 'bg-blue-600 shadow-blue-600/20',
-    };
+const ICON_TONES = {
+    sky: 'bg-sky-50 text-[#0284C7] ring-1 ring-sky-200/70',
+    blue: 'bg-blue-50 text-blue-600 ring-1 ring-blue-200/70',
+    indigo: 'bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/70',
+    emerald: 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70',
+    amber: 'bg-amber-50 text-amber-600 ring-1 ring-amber-200/70',
+    rose: 'bg-rose-50 text-rose-600 ring-1 ring-rose-200/70',
+    violet: 'bg-sky-50 text-[#0C4A6E] ring-1 ring-sky-200/70',
+    slate: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200/80',
+};
+
+const AdminMetricCard = ({ label, value, icon: Icon, change, trend, color = 'sky', onClick }) => {
+    const toneClass = ICON_TONES[color] || ICON_TONES.sky;
 
     return (
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow duration-300">
-            <div className="flex items-center justify-between mb-4">
-                <div className={`w-12 h-12 ${colorClasses[color]} rounded-2xl flex items-center justify-center text-white shadow-lg`}>
-                    <Icon size={24} />
+        <div
+            onClick={onClick}
+            className={`bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs transition-colors duration-200 ${
+                onClick ? 'cursor-pointer hover:border-sky-300' : 'hover:border-slate-300'
+            }`}
+        >
+            <div className="flex items-center justify-between gap-3 mb-4">
+                <div className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${toneClass}`}>
+                    {Icon && <Icon size={20} strokeWidth={2} />}
                 </div>
                 {change && (
-                    <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold ${
-                        trend === 'up' ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'
-                    }`}>
-                        {trend === 'up' ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                    <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums ${
+                            trend === 'down'
+                                ? 'text-rose-700 bg-rose-50'
+                                : 'text-emerald-700 bg-emerald-50'
+                        }`}
+                    >
+                        {trend === 'down' ? <TrendingDown size={12} /> : <TrendingUp size={12} />}
                         {change}
-                    </div>
+                    </span>
                 )}
             </div>
             <div>
-                <p className="text-2xl font-black text-slate-900 tracking-tight">{value}</p>
-                <p className="text-xs font-semibold text-gray-400 mt-1 uppercase tracking-wider">{label}</p>
+                <p className="text-2xl font-extrabold text-slate-900 tabular-nums leading-tight">{value}</p>
+                <p className="text-xs font-semibold text-slate-500 mt-1">{label}</p>
             </div>
         </div>
     );
