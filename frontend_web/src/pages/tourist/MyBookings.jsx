@@ -167,7 +167,21 @@ const MyBookings = () => {
         }
     };
 
-    const getPaymentStatusBadge = (status) => {
+    const getPaymentStatusBadge = (booking) => {
+        const isPartialDeposit =
+            booking?.payment_type === 'deposit_30' &&
+            booking?.deposit_paid_at &&
+            !booking?.remaining_paid_at;
+
+        if (isPartialDeposit) {
+            return (
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-amber-50 text-amber-700 border border-amber-200">
+                    Đã cọc 30%
+                </span>
+            );
+        }
+
+        const status = booking?.payment_status;
         const styles = {
             pending: 'bg-yellow-100 text-yellow-800 border border-yellow-200',
             paid: 'bg-green-50 text-green-700 border border-green-200',
@@ -294,7 +308,7 @@ const MyBookings = () => {
                                         <div className="flex flex-wrap items-center gap-2 mb-2">
                                             <span className="font-mono text-xs font-bold text-slate-400">#{booking.booking_code}</span>
                                             {getStatusBadge(booking.status)}
-                                            {getPaymentStatusBadge(booking.payment_status)}
+                                            {getPaymentStatusBadge(booking)}
                                         </div>
                                         <h3 className="text-lg font-black text-slate-800 mb-1 group-hover:text-sky-600 transition-colors cursor-pointer" onClick={() => handleDetail(booking.booking_code)}>
                                             {booking.service?.name}

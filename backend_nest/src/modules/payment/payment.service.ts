@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'crypto';
 import {
   BadRequestException,
   ForbiddenException,
@@ -223,16 +224,31 @@ export class PaymentService {
 
   /**
    * Process incoming SePay webhook (`POST /api/payment/sepay/webhook`).
-   * Preserves Laravel token rules, prefix matching, BK-... regex, 1,000đ tolerance, and HTTP 200 responses (`P4-Q5`).
+   * Supports API Key auth (timing-safe), incoming-only filter, bank space/hyphen normalization,
+   * BK-/UP- booking codes, 1,000đ tolerance, and HTTP 200 responses (`P4-Q5`).
    */
   async handleSepayWebhook(
     authHeader: string | undefined,
     rawBody: Record<string, any>,
   ): Promise<Record<string, any>> {
-    const webhookToken = this.configService.get<string>('SEPAY_WEBHOOK_TOKEN', '');
+    this.logger.log(
+      `SePay webhook received: type=${rawBody?.transferType ?? 'n/a'} amount=${rawBody?.transferAmount ?? rawBody?.amount ?? 0} content=${String(rawBody?.transferContent ?? rawBody?.content ?? '').slice(0, 120)}`,
+    );
+
+    const webhookToken = this.configService.get<string>('SEPAY_WEBHOOK_TOKEN', '').trim();
     if (webhookToken) {
-      const provided = String(authHeader ?? '').replace('Apikey ', '');
-      if (!authHeader || provided !== webhookToken) {
+      const provided = String(authHeader ?? '')
+        .trim()
+        .replace(/^(Apikey|Bearer)\s+/i, '')
+        .trim();
+      const expectedBuf = Buffer.from(webhookToken, 'utf8');
+      const providedBuf = Buffer.from(provided, 'utf8');
+      const tokenMatches =
+        provided.length > 0 &&
+        expectedBuf.length === providedBuf.length &&
+        timingSafeEqual(expectedBuf, providedBuf);
+
+      if (!authHeader || !tokenMatches) {
         this.logger.warn('SePay webhook: Unauthorized - Invalid token or header');
         throw new UnauthorizedException({
           success: false,
@@ -241,20 +257,35 @@ export class PaymentService {
       }
     }
 
+    // Ignore outgoing transactions (only process incoming money)
+    if (
+      rawBody?.transferType !== undefined &&
+      String(rawBody.transferType).trim().toLowerCase() !== 'in'
+    ) {
+      this.logger.log(`SePay webhook: Ignored non-incoming transaction (${rawBody.transferType})`);
+      return { success: true, message: 'Bỏ qua giao dịch tiền ra' };
+    }
+
     const content = String(rawBody?.transferContent ?? rawBody?.content ?? '');
     const amount = Number(rawBody?.transferAmount ?? rawBody?.amount ?? 0) || 0;
 
-    const isDeposit = /TOCCOC/i.test(content);
-    const isRemaining = /TOCNON/i.test(content);
+    const hasFullPrefix = /THANHTOAN/i.test(content);
+    let isDeposit = /TOCCOC/i.test(content);
+    let isRemaining = /TOCNON/i.test(content);
 
-    const match = content.match(/BK-?[A-Z0-9]+-?\d+/i);
+    // Match BK-/UP- booking codes even when banks replace '-' with spaces or strip separators
+    const match =
+      content.match(/(?:BK|UP)[\s-]*[A-Z0-9]{6}[\s-]*\d{6}/i) ??
+      content.match(/\b(?:BK|UP)[\s-]*[A-Z0-9]{3,10}[\s-]*\d{2,8}\b/i);
     const rawBookingCode = match ? match[0] : null;
     if (!rawBookingCode) {
+      this.logger.log(`SePay webhook: No booking code found in content: ${content}`);
       return { success: true, message: 'Không tìm thấy mã đặt chỗ' };
     }
 
     const booking = await this.findBookingByCode(rawBookingCode);
     if (!booking) {
+      this.logger.log(`SePay webhook: Booking not found for raw code: ${rawBookingCode}`);
       return { success: true, message: 'Không tìm thấy đơn hàng' };
     }
 
@@ -263,6 +294,15 @@ export class PaymentService {
       .lean();
     if (isQuarantined) {
       return { success: true, message: 'Đơn đặt chỗ đang cách ly (read-only)' };
+    }
+
+    // Fallback payment type inference if customer forgot TOCCOC/TOCNON prefix
+    if (!isDeposit && !isRemaining && !hasFullPrefix && booking.payment_type === 'deposit_30') {
+      if (booking.deposit_paid_at && !booking.remaining_paid_at) {
+        isRemaining = true;
+      } else if (!booking.deposit_paid_at) {
+        isDeposit = true;
+      }
     }
 
     if (isRemaining) {
@@ -294,17 +334,28 @@ export class PaymentService {
       });
     }
 
+    const isProd = this.configService.get<string>('NODE_ENV', 'development') === 'production';
     const wantsSimulate =
-      parseQueryBoolean(simulateQuery) === true || simulateHeader === 'true';
+      !isProd && (parseQueryBoolean(simulateQuery) === true || simulateHeader === 'true');
 
-    if (wantsSimulate && booking.payment_status !== 'paid') {
-      const isDeposit = booking.payment_type === 'deposit_30';
-      const simAmount = isDeposit
-        ? Number(booking.deposit_amount ?? 0)
-        : Number(booking.total_amount ?? 0);
-      await this.handleInitialWebhook(booking, simAmount, isDeposit);
-      booking =
-        (await this.bookingModel.findOne({ id: bookingId, user_id: userId }).lean()) ?? booking;
+    if (wantsSimulate) {
+      if (
+        booking.payment_type === 'deposit_30' &&
+        booking.deposit_paid_at &&
+        !booking.remaining_paid_at
+      ) {
+        await this.handleRemainingWebhook(booking, Number(booking.remaining_amount ?? 0));
+        booking =
+          (await this.bookingModel.findOne({ id: bookingId, user_id: userId }).lean()) ?? booking;
+      } else if (booking.payment_status !== 'paid') {
+        const isDeposit = booking.payment_type === 'deposit_30';
+        const simAmount = isDeposit
+          ? Number(booking.deposit_amount ?? 0)
+          : Number(booking.total_amount ?? 0);
+        await this.handleInitialWebhook(booking, simAmount, isDeposit);
+        booking =
+          (await this.bookingModel.findOne({ id: bookingId, user_id: userId }).lean()) ?? booking;
+      }
     }
 
     return {
@@ -724,16 +775,17 @@ export class PaymentService {
   }
 
   private async findBookingByCode(rawCode: string): Promise<Partial<Booking> | null> {
-    const exact = await this.bookingModel.findOne({ booking_code: rawCode }).lean();
+    const trimmed = rawCode.trim().toUpperCase();
+    const exact = await this.bookingModel.findOne({ booking_code: trimmed }).lean();
     if (exact) return exact;
 
-    const stripped = rawCode.replace(/-/g, '').toUpperCase();
+    const stripped = trimmed.replace(/[\s-]+/g, '');
     if (!stripped) return null;
 
     const pattern = `^${stripped
       .split('')
       .map((ch) => escapeRegExp(ch))
-      .join('-?')}$`;
+      .join('[\\s-]*')}$`;
 
     return this.bookingModel
       .findOne({ booking_code: { $regex: pattern, $options: 'i' } })

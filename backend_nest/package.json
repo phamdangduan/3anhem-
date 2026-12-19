@@ -11,6 +11,8 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+    "seed:demo": "node dist/seed/seed-demo.js",
+    "seed:demo:dev": "ts-node src/seed/seed-demo.ts",
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "test": "jest --config jest.config.ts --runInBand",
     "test:unit": "jest --config jest.config.ts test/unit",

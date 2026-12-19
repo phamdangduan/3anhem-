@@ -1,0 +1,7 @@
+tunnel: 0df0547c-f56a-4f90-9fe5-bc1dc3b19996
+credentials-file: /etc/cloudflared/0df0547c-f56a-4f90-9fe5-bc1dc3b19996.json
+
+ingress:
+  - hostname: api.myworkguide.tech
+    service: http://backend:8000
+  - service: http_status:404

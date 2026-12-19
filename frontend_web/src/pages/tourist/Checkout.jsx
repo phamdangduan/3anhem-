@@ -14,6 +14,30 @@ import { ArrowUpCircle, Gift, Ticket, Calendar, AlertCircle as AlertCircleIcon }
 /* ─── Helpers ─────────────────────────────────────────────────── */
 const fmt = (n) => new Intl.NumberFormat('vi-VN').format(n ?? 0) + 'đ';
 
+const BANK_LABELS = {
+    MB: 'MB Bank (Quân Đội)',
+    VCB: 'Vietcombank',
+    BIDV: 'BIDV',
+    ICB: 'VietinBank',
+    CTG: 'VietinBank',
+    ACB: 'ACB',
+    TCB: 'Techcombank',
+    TPB: 'TPBank',
+    VPB: 'VPBank',
+    OCB: 'OCB',
+    MSB: 'MSB',
+    KLB: 'KienlongBank',
+    STB: 'Sacombank',
+    VIB: 'VIB',
+    HDB: 'HDBank',
+    SHB: 'SHB',
+};
+
+const formatBankLabel = (code) => {
+    const upper = (code || 'MB').toUpperCase();
+    return BANK_LABELS[upper] || upper;
+};
+
 /* ─── Sub-Components (Defined first to avoid initialization errors) ─── */
 
 const FormField = ({ label, icon, value, onChange, placeholder, type = "text", error, readOnly }) => (
@@ -116,17 +140,28 @@ const SepayQRPanel = ({ paymentData, onPollingSuccess, bookingId }) => {
     const intervalRef = useRef(null);
     const pollRef = useRef(null);
 
+    const isPaymentConfirmed = (statusData) => {
+        if (!statusData) return false;
+        if (paymentData?.payment_type === 'remaining_70') {
+            return Boolean(statusData.remaining_paid_at);
+        }
+        if (paymentData?.payment_type === 'deposit_30') {
+            return Boolean(statusData.deposit_paid_at) || statusData.payment_status === 'paid';
+        }
+        return statusData.payment_status === 'paid';
+    };
+
     // Kiểm tra thủ công khi bấm nút
     const handleManualCheck = async () => {
         if (polling) return;
         setPolling(true);
         try {
-            const res = await bookingApi.checkPaymentStatus(bookingId, true);
-            if (res?.data?.payment_status === 'paid') {
+            const res = await bookingApi.checkPaymentStatus(bookingId);
+            if (isPaymentConfirmed(res?.data)) {
                 setStatus('confirmed');
                 onPollingSuccess(res.data);
             } else {
-                alert('Hệ thống chưa ghi nhận thanh toán của bạn. Vui lòng đợi trong giây lát hoặc liên hệ hỗ trợ.');
+                alert('Hệ thống chưa ghi nhận thanh toán của bạn. Vui lòng đợi trong giây lát hoặc kiểm tra lại nội dung chuyển khoản.');
             }
         } catch (err) {
             console.error('Manual check error:', err);
@@ -155,8 +190,8 @@ const SepayQRPanel = ({ paymentData, onPollingSuccess, bookingId }) => {
         if (status !== 'waiting') return;
         pollRef.current = setInterval(async () => {
             try {
-                const res = await bookingApi.checkPaymentStatus(bookingId, true);
-                if (res?.data?.payment_status === 'paid') {
+                const res = await bookingApi.checkPaymentStatus(bookingId);
+                if (isPaymentConfirmed(res?.data)) {
                     clearInterval(pollRef.current);
                     setStatus('confirmed');
                     setTimeout(() => onPollingSuccess(res.data), 1500);
@@ -164,7 +199,7 @@ const SepayQRPanel = ({ paymentData, onPollingSuccess, bookingId }) => {
             } catch (_) {}
         }, 5000);
         return () => clearInterval(pollRef.current);
-    }, [bookingId, status, onPollingSuccess]);
+    }, [bookingId, status, onPollingSuccess, paymentData?.payment_type]);
 
     const copyContent = () => {
         navigator.clipboard.writeText(paymentData.transfer_content);
@@ -241,10 +276,14 @@ const SepayQRPanel = ({ paymentData, onPollingSuccess, bookingId }) => {
 
             {/* Transfer info */}
             <div className="bg-slate-50 rounded-2xl border border-slate-200 divide-y divide-slate-200 overflow-hidden">
+                {paymentData.label && <InfoRow label="Hình thức" value={paymentData.label} />}
                 <InfoRow label="Chủ tài khoản" value={paymentData.account_name || 'PHAM DANG DUAN'} />
-                <InfoRow label="Ngân hàng" value={`${paymentData.bank_code || 'MB'} (Quân Đội)`} />
+                <InfoRow label="Ngân hàng" value={formatBankLabel(paymentData.bank_code)} />
                 <InfoRow label="Số tài khoản" value={paymentData.bank_account || '0777862705'} copyable />
-                <InfoRow label="Số tiền" value={fmt(paymentData.total_amount)} highlight />
+                <InfoRow label="Số tiền cần chuyển" value={fmt(paymentData.amount ?? paymentData.total_amount)} highlight />
+                {paymentData.amount != null && Number(paymentData.amount) !== Number(paymentData.total_amount) && (
+                    <InfoRow label="Tổng giá trị đơn" value={fmt(paymentData.total_amount)} />
+                )}
                 <div className="flex items-center justify-between p-3.5">
                     <span className="text-xs font-bold text-slate-500">Nội dung CK</span>
                     <div className="flex items-center gap-2">
@@ -373,6 +412,12 @@ const Checkout = () => {
                     const b = res.data;
                     setService(b.service);
                     setBooking(b); // Lưu booking có sẵn để thanh toán
+                    if (b.payment_method === 'wallet' || b.payment_method === 'sepay') {
+                        setPaymentMethod(b.payment_method);
+                    }
+                    if (b.payment_type === 'deposit_30' || b.payment_type === 'full_100') {
+                        setPaymentType(b.payment_type);
+                    }
                     
                     setForm({
                         checkInDate: b.check_in_date ? b.check_in_date.split('T')[0] : '',
@@ -482,6 +527,18 @@ const Checkout = () => {
         ? booking.total_amount
         : Math.max(0, subtotal - discountAmount);
     const totalAmount = displayTotal;
+
+    const isPayingRemaining = Boolean(
+        booking?.payment_type === 'deposit_30' &&
+        booking?.deposit_paid_at &&
+        !booking?.remaining_paid_at
+    );
+    const step1AmountDue = paymentType === 'deposit_30' ? Math.round(totalAmount * 0.3) : totalAmount;
+    const effectiveAmountDue = isPayingRemaining
+        ? Number(booking?.remaining_amount ?? Math.round((booking?.total_amount ?? 0) * 0.7))
+        : paymentType === 'deposit_30'
+            ? Number(booking?.deposit_amount || Math.round((booking?.total_amount ?? totalAmount) * 0.3))
+            : Number(booking?.total_amount ?? totalAmount);
 
     // Lấy số dư ví
     useEffect(() => {
@@ -952,10 +1009,10 @@ const Checkout = () => {
                                         />
                                     </div>
 
-                                    {paymentMethod === 'wallet' && walletBalance !== null && walletBalance < totalAmount && (
+                                    {paymentMethod === 'wallet' && walletBalance !== null && walletBalance < step1AmountDue && (
                                         <div className="mt-3 flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-700">
                                             <AlertCircle size={14} className="shrink-0" />
-                                            Số dư ví không đủ. Cần thêm <strong>{fmt(totalAmount - walletBalance)}</strong>
+                                            Số dư ví không đủ. Cần thêm <strong>{fmt(step1AmountDue - walletBalance)}</strong>
                                         </div>
                                     )}
                                 </div>
@@ -1006,36 +1063,81 @@ const Checkout = () => {
                             </>
                         )}
 
+                        {/* Cho phép chọn phương thức thanh toán khi truy cập trực tiếp qua link /checkout/:bookingId */}
+                        {step === 2 && bookingId && !paymentData && (
+                            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                                <h2 className="text-base font-black text-slate-800 mb-4 flex items-center gap-2">
+                                    <CreditCard size={18} className="text-sky-500" /> Phương thức thanh toán
+                                </h2>
+                                <div className="space-y-3">
+                                    <PaymentCard
+                                        id="sepay"
+                                        selected={paymentMethod}
+                                        onSelect={setPaymentMethod}
+                                        icon={QrCode}
+                                        iconColor="bg-sky-100 text-sky-600"
+                                        title="Chuyển khoản ngân hàng (SePay)"
+                                        subtitle="Quét mã QR — xác nhận tự động trong 1 phút"
+                                        badge="Phổ biến"
+                                    />
+                                    <PaymentCard
+                                        id="wallet"
+                                        selected={paymentMethod}
+                                        onSelect={setPaymentMethod}
+                                        icon={Wallet}
+                                        iconColor="bg-violet-100 text-violet-600"
+                                        title="Ví SocialTravel"
+                                        subtitle={walletBalance !== null ? `Số dư: ${fmt(walletBalance)}` : 'Đang tải số dư...'}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
                         {/* STEP 2: QR Payment */}
                         {step === 2 && paymentMethod === 'sepay' && !paymentData && (
                             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 flex flex-col items-center gap-4">
-                                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${paymentType === 'deposit_30' ? 'bg-amber-100' : 'bg-sky-100'}`}>
-                                    <QrCode size={32} className={paymentType === 'deposit_30' ? 'text-amber-600' : 'text-sky-600'} />
+                                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${isPayingRemaining || paymentType === 'deposit_30' ? 'bg-amber-100' : 'bg-sky-100'}`}>
+                                    <QrCode size={32} className={isPayingRemaining || paymentType === 'deposit_30' ? 'text-amber-600' : 'text-sky-600'} />
                                 </div>
                                 <div className="text-center">
                                     <h2 className="text-lg font-black text-slate-800 mb-1">
-                                        {paymentType === 'deposit_30' ? 'Thanh toán cọc 30%' : 'Thanh toán 100% qua SePay'}
+                                        {isPayingRemaining
+                                            ? 'Thanh toán 70% còn lại qua SePay'
+                                            : paymentType === 'deposit_30'
+                                                ? 'Thanh toán cọc 30% qua SePay'
+                                                : 'Thanh toán 100% qua SePay'}
                                     </h2>
                                     <p className="text-sm text-slate-500">Hệ thống sẽ tạo mã QR chuyển khoản ngân hàng và tự động xác nhận khi nhận được tiền.</p>
                                 </div>
                                 <div className="w-full bg-slate-50 rounded-2xl border border-slate-200 divide-y divide-slate-200 overflow-hidden">
                                     <InfoRow label="Mã đặt chỗ" value={booking?.booking_code} />
-                                    {paymentType === 'deposit_30' ? (
+                                    {isPayingRemaining ? (
                                         <>
-                                            <InfoRow label="Tiền cọc (30%)" value={fmt(Math.round((booking?.total_amount ?? 0) * 0.3))} highlight />
-                                            <InfoRow label="Còn lại khi nhận dịch vụ" value={fmt(Math.round((booking?.total_amount ?? 0) * 0.7))} />
+                                            <InfoRow label="Đã đặt cọc (30%)" value={fmt(booking?.deposit_amount ?? Math.round((booking?.total_amount ?? 0) * 0.3))} />
+                                            <InfoRow label="Cần thanh toán (70%)" value={fmt(effectiveAmountDue)} highlight />
+                                        </>
+                                    ) : paymentType === 'deposit_30' ? (
+                                        <>
+                                            <InfoRow label="Tiền cọc (30%)" value={fmt(effectiveAmountDue)} highlight />
+                                            <InfoRow label="Còn lại khi nhận dịch vụ" value={fmt((booking?.total_amount ?? 0) - effectiveAmountDue)} />
                                         </>
                                     ) : (
-                                        <InfoRow label="Tổng thanh toán" value={fmt(booking?.total_amount)} highlight />
+                                        <InfoRow label="Tổng thanh toán" value={fmt(effectiveAmountDue)} highlight />
                                     )}
                                 </div>
                                 <button
                                     onClick={handleInitiatePayment}
                                     disabled={isProcessing}
                                     className={`w-full flex items-center justify-center gap-2 py-4 text-white font-black rounded-2xl text-base transition-colors disabled:opacity-50 shadow-lg
-                                        ${paymentType === 'deposit_30' ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-200' : 'bg-sky-500 hover:bg-sky-600 shadow-sky-200'}`}>
+                                        ${isPayingRemaining || paymentType === 'deposit_30' ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-200' : 'bg-sky-500 hover:bg-sky-600 shadow-sky-200'}`}>
                                     {isProcessing ? <Loader2 size={20} className="animate-spin" /> : <QrCode size={20} />}
-                                    {isProcessing ? 'Đang tạo mã QR...' : (paymentType === 'deposit_30' ? `Hiển thị QR cọc ${fmt(Math.round((booking?.total_amount ?? 0) * 0.3))}` : 'Hiển thị mã QR')}
+                                    {isProcessing
+                                        ? 'Đang tạo mã QR...'
+                                        : isPayingRemaining
+                                            ? `Hiển thị QR thanh toán ${fmt(effectiveAmountDue)}`
+                                            : paymentType === 'deposit_30'
+                                                ? `Hiển thị QR cọc ${fmt(effectiveAmountDue)}`
+                                                : 'Hiển thị mã QR'}
                                 </button>
                             </div>
                         )}
@@ -1061,19 +1163,25 @@ const Checkout = () => {
                                     <Wallet size={32} className="text-violet-600" />
                                 </div>
                                 <div className="text-center">
-                                    <h2 className="text-lg font-black text-slate-800 mb-1">Thanh toán bằng Ví</h2>
+                                    <h2 className="text-lg font-black text-slate-800 mb-1">
+                                        {isPayingRemaining
+                                            ? 'Thanh toán 70% còn lại bằng Ví'
+                                            : paymentType === 'deposit_30'
+                                                ? 'Thanh toán cọc 30% bằng Ví'
+                                                : 'Thanh toán bằng Ví'}
+                                    </h2>
                                     <p className="text-sm text-slate-500">
                                         Số dư: <strong className="text-violet-600">{fmt(walletBalance)}</strong>
                                     </p>
                                 </div>
                                 <div className="w-full bg-slate-50 rounded-2xl border border-slate-200 divide-y divide-slate-200 overflow-hidden">
                                     <InfoRow label="Mã đặt chỗ" value={booking?.booking_code} />
-                                    <InfoRow label="Số tiền trừ" value={fmt(booking?.total_amount)} highlight />
-                                    <InfoRow label="Số dư còn lại" value={fmt((walletBalance ?? 0) - (booking?.total_amount ?? 0))} />
+                                    <InfoRow label="Số tiền trừ" value={fmt(effectiveAmountDue)} highlight />
+                                    <InfoRow label="Số dư còn lại" value={fmt((walletBalance ?? 0) - effectiveAmountDue)} />
                                 </div>
                                 <button
                                     onClick={handleInitiatePayment}
-                                    disabled={isProcessing || (walletBalance ?? 0) < (booking?.total_amount ?? 0)}
+                                    disabled={isProcessing || (walletBalance ?? 0) < effectiveAmountDue}
                                     className="w-full flex items-center justify-center gap-2 py-4 bg-violet-500 hover:bg-violet-600 text-white font-black rounded-2xl text-base transition-colors disabled:opacity-50 shadow-lg shadow-violet-200">
                                     {isProcessing ? <Loader2 size={20} className="animate-spin" /> : <Wallet size={20} />}
                                     {isProcessing ? 'Đang xử lý...' : 'Xác nhận thanh toán ví'}
@@ -1155,7 +1263,18 @@ const Checkout = () => {
 
                             {/* Back button */}
                             {step === 2 && (
-                                <button onClick={() => { setStep(1); setPaymentData(null); setBooking(null); }}
+                                <button
+                                    onClick={() => {
+                                        if (paymentData) {
+                                            setPaymentData(null);
+                                        } else if (bookingId) {
+                                            navigate('/my-bookings');
+                                        } else {
+                                            setStep(1);
+                                            setPaymentData(null);
+                                            setBooking(null);
+                                        }
+                                    }}
                                     className="w-full mt-3 py-2.5 border border-slate-200 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50 transition-colors">
                                     ← Quay lại
                                 </button>

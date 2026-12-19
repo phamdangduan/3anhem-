@@ -46,7 +46,7 @@ const Success = () => {
 
     const paymentMethodLabel = (method) => {
         if (method === 'wallet') return { label: 'Ví SocialTravel', icon: <Wallet size={14} />, color: 'text-violet-600 bg-violet-50' };
-        if (method === 'momo') return { label: 'SePay / Chuyển khoản', icon: <QrCode size={14} />, color: 'text-sky-600 bg-sky-50' };
+        if (method === 'sepay' || method === 'momo') return { label: 'SePay / Chuyển khoản QR', icon: <QrCode size={14} />, color: 'text-sky-600 bg-sky-50' };
         return { label: method || 'Trực tuyến', icon: <QrCode size={14} />, color: 'text-sky-600 bg-sky-50' };
     };
 
@@ -143,10 +143,29 @@ const Success = () => {
                     </div>
 
                     {/* Total + Payment method */}
-                    <div className="border-t border-slate-200 pt-3 mt-2 flex justify-between items-center">
-                        <span className="font-bold text-slate-800">Tổng tiền đã trả</span>
-                        <span className="text-2xl font-black text-emerald-600">{fmt(booking?.total_amount)}</span>
-                    </div>
+                    {booking?.payment_type === 'deposit_30' && !booking?.remaining_paid_at ? (
+                        <div className="border-t border-slate-200 pt-3 mt-2 space-y-2">
+                            <div className="flex justify-between items-center text-sm text-slate-500">
+                                <span>Tổng giá trị đơn</span>
+                                <span className="font-bold text-slate-700">{fmt(booking?.total_amount)}</span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="font-bold text-slate-800">Đã đặt cọc (30%)</span>
+                                <span className="text-2xl font-black text-emerald-600">
+                                    {fmt(booking?.deposit_amount ?? Math.round((booking?.total_amount ?? 0) * 0.3))}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center text-xs font-bold text-amber-600 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+                                <span>Còn lại khi nhận dịch vụ (70%)</span>
+                                <span>{fmt(booking?.remaining_amount ?? Math.round((booking?.total_amount ?? 0) * 0.7))}</span>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="border-t border-slate-200 pt-3 mt-2 flex justify-between items-center">
+                            <span className="font-bold text-slate-800">Tổng tiền đã trả</span>
+                            <span className="text-2xl font-black text-emerald-600">{fmt(booking?.total_amount)}</span>
+                        </div>
+                    )}
                     {booking?.payment_method && (
                         <div className="flex justify-end">
                             <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${pm.color}`}>

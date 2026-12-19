@@ -85,6 +85,8 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       soketi:
@@ -93,6 +95,7 @@ services:
       - ./backend_nest/.env
     environment:
       NODE_ENV: development
+      AUTO_SEED: "true"
       PORT: 8000
       MONGODB_URI: mongodb://mongo:27017/social_travel_booking_nest?replicaSet=rs0
       REDIS_HOST: redis
@@ -105,26 +108,54 @@ services:
       BROADCAST_PORT: 8080
       BROADCAST_SCHEME: http
       APP_URL: http://localhost:8000/api
+      FRONTEND_URL: http://localhost:5173
     volumes:
       - ./backend_nest/storage:/app/storage
       - ./backend_nest/public:/app/public
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/api/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
     networks:
       - stb_network
 
-  # ── React Frontend (Production) ────────────────────────────
+  # ── React Frontend (Vite Build + Nginx) ────────────────────
   frontend:
     build:
       context: ./frontend_web
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8000/api
+        VITE_REVERB_APP_KEY: stb_app_key
+        VITE_REVERB_HOST: localhost
+        VITE_REVERB_PORT: 8080
+        VITE_REVERB_SCHEME: http
     container_name: stb_frontend
     restart: unless-stopped
-    volumes:
-      - ./frontend_web:/app
-      - frontend_node_modules:/app/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
     ports:
       - "5173:80"
+    networks:
+      - stb_network
+
+  # ── Cloudflare Tunnel (SePay Webhook cố định: api.myworkguide.tech) ─
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: stb_cloudflared
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared-docker.yml", "run", "stb-myworkguide"]
+    volumes:
+      - ${HOME}/.cloudflared:/etc/cloudflared:ro
+      - ./cloudflared-docker.yml:/etc/cloudflared-docker.yml:ro
     networks:
       - stb_network
 
@@ -133,6 +164,5 @@ networks:
     driver: bridge
 
 volumes:
-  frontend_node_modules:
   mongo_data:
   redis_data:
