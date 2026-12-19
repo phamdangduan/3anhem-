@@ -770,13 +770,8 @@ const ServiceDetail = () => {
                 {/* Header: Name, Type, Rating, Location - ABOVE image */}
                 <div className="mb-6">
                     {/* Type badge */}
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-full mb-3 ${
-                        isTour ? 'bg-blue-50 text-blue-600' :
-                        isHotel ? 'bg-purple-50 text-purple-600' :
-                        isHomestay ? 'bg-pink-50 text-pink-600' :
-                        'bg-orange-50 text-orange-600'
-                    }`}>
-                        {isTour ? '🗺️ Tour du lịch' : isHotel ? '🏨 Khách sạn' : isHomestay ? '🏡 Homestay' : '🚌 Phương tiện'}
+                    <span className="inline-flex items-center text-xs font-bold uppercase px-3 py-1 rounded-full mb-3 bg-sky-50 text-[#0C4A6E] border border-sky-200/80">
+                        {isTour ? 'Tour du lịch' : isHotel ? 'Khách sạn' : isHomestay ? 'Homestay' : 'Phương tiện'}
                     </span>
 
                     <h1 className="text-3xl lg:text-4xl font-black text-slate-800 mb-4 leading-tight">{serviceData.name}</h1>

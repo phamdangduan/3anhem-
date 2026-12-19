@@ -558,7 +558,7 @@ const RoomTypeModal = ({ service, onClose, showToast }) => {
                                             rt.rank === 'premium' ? 'bg-sky-100 text-sky-700 border border-sky-200' :
                                                 'bg-slate-100 text-slate-600 border border-slate-200'
                                             }`}>
-                                            {rt.rank === 'vip' ? '👑 VIP' : rt.rank === 'premium' ? '✨ Cao cấp' : '🏠 Bình dân'}
+                                            {rt.rank === 'vip' ? 'VIP' : rt.rank === 'premium' ? 'Cao cấp' : 'Tiêu chuẩn'}
                                         </span>
                                         <span className="px-2 py-0.5 bg-white text-emerald-600 border border-emerald-100 rounded-lg text-[10px] font-black">
                                             {rt.inventory} Căn/Phòng • {rt.total_bedrooms || 1} Ngủ • {rt.total_bathrooms || 1} Tắm
@@ -1548,11 +1548,11 @@ const MyServices = () => {
                                                 <label className="block text-[10px] font-bold text-slate-400 mb-1.5 ml-1">Hạng sao</label>
                                                 <select value={form.star_rating} onChange={e => setForm({ ...form, star_rating: e.target.value ? Number(e.target.value) : '' })} className="w-full px-4 py-3 bg-white border-none rounded-xl text-sm font-bold focus:outline-none">
                                                     <option value="">Chưa xếp hạng</option>
-                                                    <option value="1">1 sao ⭐</option>
-                                                    <option value="2">2 sao ⭐⭐</option>
-                                                    <option value="3">3 sao ⭐⭐⭐</option>
-                                                    <option value="4">4 sao ⭐⭐⭐⭐</option>
-                                                    <option value="5">5 sao ⭐⭐⭐⭐⭐</option>
+                                                    <option value="1">1 sao</option>
+                                                    <option value="2">2 sao</option>
+                                                    <option value="3">3 sao</option>
+                                                    <option value="4">4 sao</option>
+                                                    <option value="5">5 sao</option>
                                                 </select>
                                             </div>
                                             <div>

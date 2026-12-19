@@ -586,19 +586,19 @@ const ServiceManagement = () => {
                                                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
                                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Hình thức</p>
                                                             <p className="text-sm font-black text-slate-880 mt-1">
-                                                                {detailModal.service.vehicle_type === 'self_drive' ? '🚗 Tự lái' : '👨‍✈️ Có tài xế'}
+                                                                {detailModal.service.vehicle_type === 'self_drive' ? 'Tự lái' : 'Có tài xế'}
                                                             </p>
                                                         </div>
                                                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
                                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Số chỗ ngồi</p>
                                                             <p className="text-sm font-black text-slate-800 mt-1">
-                                                                💺 {detailModal.service.seats || '--'} chỗ
+                                                                {detailModal.service.seats || '--'} chỗ
                                                             </p>
                                                         </div>
                                                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
                                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Hộp số</p>
                                                             <p className="text-sm font-black text-slate-800 mt-1">
-                                                                ⚙️ {detailModal.service.transmission === 'manual' ? 'Số sàn' : detailModal.service.transmission === 'automatic' ? 'Số tự động' : '--'}
+                                                                {detailModal.service.transmission === 'manual' ? 'Số sàn' : detailModal.service.transmission === 'automatic' ? 'Số tự động' : '--'}
                                                             </p>
                                                         </div>
                                                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
@@ -654,13 +654,13 @@ const ServiceManagement = () => {
                                                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
                                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Phòng ngủ</p>
                                                             <p className="text-sm font-black text-slate-800 mt-1">
-                                                                🛏️ {detailModal.service.total_bedrooms || 1} phòng
+                                                                {detailModal.service.total_bedrooms || 1} phòng
                                                             </p>
                                                         </div>
                                                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
                                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Phòng tắm</p>
                                                             <p className="text-sm font-black text-slate-800 mt-1">
-                                                                🚿 {detailModal.service.total_bathrooms || 1} phòng
+                                                                {detailModal.service.total_bathrooms || 1} phòng
                                                             </p>
                                                         </div>
                                                         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
