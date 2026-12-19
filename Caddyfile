@@ -1,4 +1,4 @@
-socialtravelbooking.click {
+myworkguide.tech {
     # Backend API (NestJS)
     handle /api/* {
         reverse_proxy backend:8000 {

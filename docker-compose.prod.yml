@@ -142,9 +142,9 @@ services:
       context: ./frontend_web
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: ${VITE_API_URL:-https://socialtravelbooking.click/api}
+        VITE_API_URL: ${VITE_API_URL:-https://myworkguide.tech/api}
         VITE_REVERB_APP_KEY: ${VITE_REVERB_APP_KEY:-stb_app_key}
-        VITE_REVERB_HOST: ${VITE_REVERB_HOST:-socialtravelbooking.click}
+        VITE_REVERB_HOST: ${VITE_REVERB_HOST:-myworkguide.tech}
         VITE_REVERB_PORT: ${VITE_REVERB_PORT:-443}
         VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-https}
         VITE_CLOUDINARY_CLOUD_NAME: ${VITE_CLOUDINARY_CLOUD_NAME:-}
